@@ -70,6 +70,61 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   gap: 8px;
 }
 #room-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Room mein kitne log: gol count nishan */
+#members-btn {
+  border: none;
+  background: rgba(255,255,255,0.25);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  height: 28px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+#members-btn .ic { width: 14px; height: 14px; }
+.secret-head #members-btn-s { background: rgba(255,255,255,0.2); color: #fff; }
+#members-pop {
+  display: none;
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  z-index: 15;
+  background: #fff;
+  color: #333;
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 170px;
+  max-width: 80%;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  font-size: 14px;
+  font-weight: 400;
+}
+#members-pop .mp-title { font-size: 12px; color: #888; margin-bottom: 6px; }
+#members-pop .mp-name { padding: 4px 0; }
+#members-pop .mp-me { color: #764ba2; font-weight: 600; }
+
+/* Secret chat se kaun bahar gaya: system notice */
+.sys-secret { color: #764ba2; }
+
+/* Switch to normal chat button */
+.switch-btn {
+  border: none;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
 #header-actions { display: flex; align-items: center; gap: 8px; }
 .hdr-btn {
   border: none;
@@ -672,6 +727,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
     <!-- Notes ka icon -->
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
     <!-- History (ghadi) ka icon -->
@@ -702,6 +758,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 <div id="chat-screen">
   <div id="chat-header">
     <span id="room-title">Room: <span id="room-label"></span></span>
+    <button id="members-btn" class="hdr-btn" onclick="toggleMembers(false)" title="Room members"><svg class="ic"><use href="#i-people"/></svg><span id="members-count">1</span></button>
     <span id="header-actions">
       <button id="call-btn" class="hdr-btn" onclick="startCall(false)" title="Call"><svg class="ic"><use href="#i-phone"/></svg></button>
       <button id="perm-btn">&#128204; Make permanent</button>
@@ -744,6 +801,8 @@ body.swiping { user-select: none; -webkit-user-select: none; }
       <div class="secret-head">
         <span>&#10084;&#65039; Secret chat</span>
         <span class="secret-actions">
+          <button id="members-btn-s" class="hdr-btn" onclick="toggleMembers(true)" title="Room members"><svg class="ic" style="width:14px;height:14px"><use href="#i-people"/></svg><span id="members-count-s">1</span></button>
+          <button class="switch-btn" onclick="switchToNormal()">Switch to normal chat</button>
           <button id="notes-btn" onclick="openNotes()" title="Notes"><svg class="ic"><use href="#i-note"/></svg><span id="notes-dot"></span></button>
           <button class="app-ic" onclick="openMedia()" title="Media"><svg class="ic"><use href="#i-photos"/></svg></button>
           <button onclick="startCall(true)" title="Call"><svg class="ic"><use href="#i-phone"/></svg></button>
@@ -751,6 +810,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
         </span>
       </div>
       <div id="history-list"></div>
+      <div id="secret-sys-box"></div>
       <div id="secret-typing-indicator" class="typing-line"></div>
       <div id="secret-reply-preview" class="reply-preview">
         <div class="rp-text" id="secret-rp-text"></div>
@@ -881,6 +941,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
   </div>
 
+  <div id="members-pop"></div>
   <div id="toast"></div>
 </div>
 
@@ -945,6 +1006,95 @@ function joinRoom() {
   document.getElementById('chat-screen').style.display = 'flex';
   document.getElementById('room-label').innerText = room;
 }
+
+/* ---------- Room members (gol count nishan) ---------- */
+let membersAll = [];
+let membersSecret = [];
+const membersPop = document.getElementById('members-pop');
+let membersPopFor = null; // false = normal chat, true = secret chat
+
+socket.on('members', (m) => {
+  membersAll = (m && m.all) || [];
+  membersSecret = (m && m.secret) || [];
+  const n = membersAll.length;
+  const ns = membersSecret.length;
+  const c1 = document.getElementById('members-count');
+  const c2 = document.getElementById('members-count-s');
+  if (c1) c1.innerText = n;
+  if (c2) c2.innerText = ns;
+  if (membersPop.style.display === 'block') renderMembersPop();
+});
+
+function renderMembersPop() {
+  const isSecret = membersPopFor === true;
+  const list = isSecret ? membersSecret : membersAll;
+  membersPop.innerHTML = '';
+  const t = document.createElement('div');
+  t.className = 'mp-title';
+  t.innerText = (isSecret ? 'Secret chat mein ' : 'Room mein ') + list.length + (list.length === 1 ? ' vyakti' : ' log');
+  membersPop.appendChild(t);
+  list.forEach((nm) => {
+    const d = document.createElement('div');
+    d.className = 'mp-name' + (nm === myName ? ' mp-me' : '');
+    d.innerText = nm + (nm === myName ? ' (you)' : '');
+    membersPop.appendChild(d);
+  });
+}
+
+function toggleMembers(isSecret) {
+  if (membersPop.style.display === 'block' && membersPopFor === isSecret) {
+    membersPop.style.display = 'none';
+    return;
+  }
+  membersPopFor = isSecret;
+  renderMembersPop();
+  membersPop.style.display = 'block';
+}
+
+// Bahar kahin dabane par list band
+document.addEventListener('click', (e) => {
+  if (membersPop.style.display !== 'block') return;
+  if (e.target.closest('#members-pop, #members-btn, #members-btn-s')) return;
+  membersPop.style.display = 'none';
+});
+
+/* ---------- Secret se normal chat mein jana ---------- */
+// Screen par jo aakhri text messages dikh rahe hain (max 5), photo / video nahi
+function visibleSecretTexts() {
+  const box = historyList.getBoundingClientRect();
+  const out = [];
+  historyList.querySelectorAll('.msg').forEach((el) => {
+    if (el.classList.contains('pending')) return;
+    const textEl = el.querySelector('.msg-text');
+    if (!textEl) return; // media message, chhod do
+    const r = el.getBoundingClientRect();
+    if (r.bottom < box.top || r.top > box.bottom) return; // screen par nahi hai
+    const senderEl = el.querySelector('.sender');
+    const nm = el.classList.contains('mine') ? myName : (senderEl ? senderEl.innerText : '');
+    out.push({ name: nm, message: textEl.innerText });
+  });
+  return out.slice(-5);
+}
+
+function switchToNormal() {
+  if (!socket.connected) return toast('Network nahi hai');
+  const msgs = visibleSecretTexts();
+  socket.emit('switch-to-normal', { messages: msgs });
+  closeHistory(true); // true = server ko pehle hi bata diya, dobara leave-secret mat bhejo
+}
+
+/* Secret chat mein: kisi ne secret chat chhodi / normal chat mein gaya (sirf 1 minute dikhega) */
+socket.on('secret-left', ({ name, switched }) => {
+  if (!secretIsOpen() || name === myName) return;
+  const box = document.getElementById('secret-sys-box');
+  if (!box) return;
+  const d = document.createElement('div');
+  d.className = 'system-msg sys-secret';
+  d.innerText = switched ? (name + ' normal chat mein chala gaya') : (name + ' ne secret chat band ki');
+  box.appendChild(d);
+  historyList.scrollTop = historyList.scrollHeight;
+  setTimeout(() => { d.remove(); }, 60 * 1000);
+});
 
 /* ---------- Network toot-ne par apne aap dobara jodna ---------- */
 socket.on('connect', () => {
@@ -1303,10 +1453,21 @@ document.getElementById('media-input').addEventListener('change', async (e) => {
 });
 
 /* ---------- Incoming messages (normal chat) ---------- */
-socket.on('chat-message', ({ id, name, message, replyTo }) => {
+socket.on('chat-message', ({ id, name, message, replyTo, fromSecret }) => {
   typingUsers.delete(name);
   updateTypingText();
   addTextMessage(id, name, message, name === myName, replyTo);
+
+  // Secret chat se aaye hue messages ko aakhri bubble par chhota nishan
+  if (fromSecret) {
+    const last = messagesBox.lastElementChild;
+    if (last && last.classList.contains('msg')) {
+      const tag = document.createElement('div');
+      tag.className = 'time';
+      tag.innerText = '\uD83D\uDD12 secret chat se';
+      last.insertBefore(tag, last.firstChild);
+    }
+  }
 });
 
 socket.on('media-message', ({ id, name, url, type, replyTo }) => {
@@ -1786,7 +1947,11 @@ document.getElementById('secret-media-input').addEventListener('change', async (
   e.target.value = '';
 });
 
-function closeHistory() {
+function closeHistory(alreadyTold) {
+  // Cross dabane par server ko batao taaki baaki secret wale ko notice mile
+  if (alreadyTold !== true && socket.connected) socket.emit('leave-secret');
+  const sb = document.getElementById('secret-sys-box');
+  if (sb) sb.innerHTML = '';
   stopSecretTyping();
   cancelEdit();
   secretMsgInput.value = '';
@@ -3056,7 +3221,3 @@ function linkify(text) {
 </script>
 </body>
 </html>
-
-
-
-
