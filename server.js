@@ -6,13 +6,7 @@ const multer = require('multer');
 const fs = require('fs');
 const crypto = require('crypto');
 const admin = require('firebase-admin');
-const {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-  DeleteObjectCommand,
-  ListObjectVersionsCommand
-} = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
 const app = express();
@@ -22,15 +16,6 @@ const io = socketIo(server);
 // Secret chat mein ek baar mein kitne messages / media laane hain
 const HISTORY_PAGE = 100;
 const MEDIA_PAGE = 60;
-
-// Notes aur points (secret chat) ki limits
-const NOTES_LIMIT = 200;         // notes kholne par aakhri itne notes dikhte hain (baaki bhi save rehte hain)
-const POINT_HISTORY_LIMIT = 200; // ek user ki history mein aakhri itni requests
-const MAX_NOTE_LENGTH = 1000;
-const MAX_REASON_LENGTH = 300;
-
-// Secret se normal chat mein ek baar mein max itne messages aa sakte hain
-const MAX_SWITCH_MESSAGES = 6;
 
 // ---------- Firebase setup ----------
 let db = null;
@@ -128,11 +113,10 @@ app.post('/presign-upload', async (req, res) => {
   }
 });
 
-// Purana tareeka (sirf backup ke liye): file server se hokar B2 jati hai
+// Purana tareeka (backup ke liye): file server se hokar B2 jati hai
 app.post('/upload', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file' });
 
-  // B2 set nahi hai to purana tareeka (server par temporary)
   if (!s3) {
     return res.json({
       url: '/uploads/' + req.file.filename,
@@ -167,8 +151,7 @@ app.post('/upload', upload.single('file'), async (req, res) => {
   }
 });
 
-// B2 ki private file dikhane ke liye: ek ghante ka temporary link bana ke wahan bhej do.
-// Asli file seedha B2 se aati hai, Render se nahi.
+// B2 ki private file dikhane ke liye: ek ghante ka temporary link
 app.get('/media/:key', async (req, res) => {
   if (!s3) return res.status(404).end();
   const key = req.params.key;
@@ -269,159 +252,22 @@ function emitToUnlocked(roomCode, event, payload, exceptSocket) {
   }
 }
 
-// ---------- Room members (gol count wala nishan) ----------
-// Room mein abhi kaun kaun hai (naam), aur kaun secret chat mein hai
-function roomMembers(roomCode) {
-  const all = new Set();
-  const secret = new Set();
+// Room mein kaun-kaun hai (naam unique), database mein kuch save nahi hota
+function rosterOf(roomCode, excludeId) {
+  const names = new Set();
   for (const [, s] of io.sockets.sockets) {
-    if (s.data.roomCode !== roomCode || !s.data.name) continue;
-    all.add(s.data.name);
-    if (s.data.unlocked) secret.add(s.data.name);
+    if (s.id === excludeId) continue;
+    if (s.data.roomCode === roomCode && s.data.name) names.add(s.data.name);
   }
-  return { all: Array.from(all).sort(), secret: Array.from(secret).sort() };
+  return [...names];
 }
 
-// Room ke sabhi logon ko list bhejo
-function broadcastMembers(roomCode) {
-  const m = roomMembers(roomCode);
-  for (const [, s] of io.sockets.sockets) {
-    if (s.data.roomCode !== roomCode) continue;
-    s.emit('members', m);
-  }
-}
-
-// ---------- Notes + points (secret chat) ----------
-// Har user ka points wala dibba database mein: rooms/<room>/secretPoints/u-<naam>
-function pointUserRef(roomCode, name) {
-  return roomRef(roomCode).collection('secretPoints').doc('u-' + encodeURIComponent(name).slice(0, 400));
-}
-
-// Jis user ka dibba pehle se ban chuka hai uska baar baar database na dekhna pade
-const knownPointUsers = new Set();
-
-// Jin users ka dibba admin ne delete kar diya (room|naam). Database mein bhi save rehta hai.
-const deletedPointUsers = new Set();
-
-function deletedPointUserRef(roomCode, name) {
-  return roomRef(roomCode).collection('secretDeletedUsers').doc('u-' + encodeURIComponent(name).slice(0, 400));
-}
-
-async function isPointUserDeleted(roomCode, name) {
-  const key = roomCode + '|' + name;
-  if (deletedPointUsers.has(key)) return true;
-  const snap = await deletedPointUserRef(roomCode, name).get();
-  if (snap.exists) {
-    deletedPointUsers.add(key);
-    return true;
-  }
-  return false;
-}
-
-// ---------- Admin password (delete ke liye) ----------
-// Password code mein nahi hai, Render ke Environment mein ADMIN_PASSWORD naam se rakhna hai.
-const adminTries = new Map(); // roomCode -> { fails, lockUntil }
-
-function adminPasswordOk(password) {
-  const real = process.env.ADMIN_PASSWORD;
-  if (!real || typeof password !== 'string') return false;
-  const a = crypto.createHash('sha256').update(password).digest();
-  const b = crypto.createHash('sha256').update(real).digest();
-  return crypto.timingSafeEqual(a, b);
-}
-
-// true = password sahi hai, aage badho. false = jawab socket ko bhej diya gaya hai.
-function checkAdmin(socket, roomCode, password) {
-  if (!process.env.ADMIN_PASSWORD) {
-    socket.emit('admin-error', 'Admin password abhi set nahi hai');
-    return false;
-  }
-  const t = adminTries.get(roomCode) || { fails: 0, lockUntil: 0 };
-  if (Date.now() < t.lockUntil) {
-    socket.emit('admin-error', 'Chalaki mat karo, thodi der baad try karna');
-    return false;
-  }
-  if (!adminPasswordOk(password)) {
-    t.fails += 1;
-    if (t.fails >= 5) {
-      t.fails = 0;
-      t.lockUntil = Date.now() + 60 * 1000;
-    }
-    adminTries.set(roomCode, t);
-    socket.emit('admin-error', 'Chalaki mat karo');
-    return false;
-  }
-  adminTries.delete(roomCode);
-  return true;
-}
-
-// Media file hamesha ke liye delete (B2 se bhi, uske purane versions ke saath, taaki jagah sach mein khaali ho)
-async function deleteStoredFile(url) {
-  if (typeof url !== 'string') return;
-  if (url.startsWith('/media/')) {
-    const key = url.slice('/media/'.length);
-    if (!s3 || !/^[a-zA-Z0-9._-]+$/.test(key)) return;
-    const listed = await s3.send(new ListObjectVersionsCommand({ Bucket: B2_BUCKET, Prefix: key }));
-    const versions = [...(listed.Versions || []), ...(listed.DeleteMarkers || [])].filter((v) => v.Key === key);
-    if (!versions.length) {
-      await s3.send(new DeleteObjectCommand({ Bucket: B2_BUCKET, Key: key }));
-      return;
-    }
-    for (const v of versions) {
-      await s3.send(new DeleteObjectCommand({ Bucket: B2_BUCKET, Key: key, VersionId: v.VersionId }));
-    }
-  } else if (url.startsWith('/uploads/')) {
-    fs.unlink(path.join(uploadDir, path.basename(url)), () => {});
-  }
-}
-
-// Bahut saare documents ek saath delete karne ke liye
-async function deleteDocs(docs) {
-  for (let i = 0; i < docs.length; i += 400) {
-    const batch = db.batch();
-    docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
-    await batch.commit();
-  }
-}
-
-// Jab koi secret chat unlock kare to uska points wala dibba ban jata hai (0 point se)
-async function ensurePointUser(roomCode, name) {
-  if (!db || !roomCode || !name) return;
-  const key = roomCode + '|' + name;
-  if (knownPointUsers.has(key)) return;
-  try {
-    // Jiska dibba admin ne delete kar diya, wo dobara kabhi nahi banega
-    if (await isPointUserDeleted(roomCode, name)) return;
-    const ref = pointUserRef(roomCode, name);
-    const snap = await ref.get();
-    if (!snap.exists) {
-      await ref.set({ name, points: 0 });
-      emitToUnlocked(roomCode, 'point-user', { name, points: 0 });
-    }
-    knownPointUsers.add(key);
-  } catch (err) {
-    console.error('Point user setup failed:', err.message);
-  }
-}
-
-// Notes button ke laal nishan ke liye: dusron ki kitni requests mere approval ke liye ruki hain
-async function sendNotesBadge(socket) {
-  const { roomCode, name } = socket.data;
-  if (!db || !roomCode) return;
-  try {
-    const snap = await roomRef(roomCode)
-      .collection('pointRequests')
-      .where('status', '==', 'pending')
-      .get();
-    const count = snap.docs.filter((d) => d.data().from !== name).length;
-    socket.emit('notes-badge', { count });
-  } catch (err) {
-    console.error('Notes badge failed:', err.message);
-  }
+function broadcastRoster(roomCode, excludeId) {
+  const names = rosterOf(roomCode, excludeId);
+  io.to(roomCode).emit('room-members', { count: names.length, names });
 }
 
 // Normal chat ke text messages kisne bheje (edit ke time check karne ke liye).
-// Ye sirf server ki memory mein rehta hai, database mein nahi jata.
 const normalMessageOwners = new Map();
 const MAX_TRACKED_MESSAGES = 5000;
 const MAX_MESSAGE_LENGTH = 2000;
@@ -434,18 +280,16 @@ function trackNormalMessage(id, roomCode, name) {
   }
 }
 
-// "left the room" ka message thodi der ruk kar jata hai, taaki network ke chhote
-// jhatke par (jahan banda turant wapas judta hai) bekaar ke joined/left message na aayein
+// "left the room" ka message thodi der ruk kar jata hai
 const LEAVE_GRACE_MS = 8000;
-const leaveTimers = new Map();   // key -> timer (left message abhi bheja nahi)
-const leftAnnounced = new Set(); // key -> left message ja chuka hai
+const leaveTimers = new Map();
+const leftAnnounced = new Set();
 
 function leaveKey(roomCode, name) {
   return roomCode + '|' + name;
 }
 
 // ---------- Call helpers ----------
-// Call ke signal sirf isi room ke bande ko jayein (secret call mein dono unlocked hone chahiye)
 function callTarget(socket, targetId) {
   if (typeof targetId !== 'string') return null;
   const target = io.sockets.sockets.get(targetId);
@@ -468,7 +312,6 @@ function endCall(socket) {
   }
 }
 
-// Room ke baaki logon ko (secret call ho to sirf unlocked ko) event bhejo
 function emitToOthersForCall(socket, isSecret, event, payload) {
   const { roomCode } = socket.data;
   for (const [, s] of io.sockets.sockets) {
@@ -478,20 +321,11 @@ function emitToOthersForCall(socket, isSecret, event, payload) {
   }
 }
 
-// Secret chat se koi bahar gaya (cross se ya switch se): baaki secret wale ko batao
-function announceLeftSecret(socket, switched) {
-  const { name, roomCode } = socket.data;
-  if (!roomCode || !socket.data.unlocked) return;
-  socket.data.unlocked = false;
-  emitToUnlocked(roomCode, 'secret-left', { name, switched: switched === true, ts: Date.now() });
-  broadcastMembers(roomCode);
-}
-
 // ---------- Sockets ----------
 io.on('connection', (socket) => {
   socket.data.failedAttempts = 0;
   socket.data.lockUntil = 0;
-  socket.data.unlocked = false; // secret chat ka access mila hai ya nahi
+  socket.data.unlocked = false;
   socket.data.callPeer = null;
   socket.data.callSecret = false;
 
@@ -501,21 +335,18 @@ io.on('connection', (socket) => {
     socket.data.roomCode = roomCode;
     socket.data.unlocked = false;
 
-    // Joined message sirf tab jab sach mein naya banda aaya ho (network jhatke par dobara judna nahi)
     const key = leaveKey(roomCode, name);
     let announce = !rejoin;
     const timer = leaveTimers.get(key);
     if (timer) {
       clearTimeout(timer);
       leaveTimers.delete(key);
-      // Page refresh karke aaya hai to pehle "left" dikha do
       if (!rejoin) io.to(roomCode).emit('system-message', `${name} left the room`);
     }
-    // Agar "left" message pehle hi ja chuka tha to ab "joined" dikhana sahi hai
     if (leftAnnounced.delete(key)) announce = true;
     if (announce) io.to(roomCode).emit('system-message', `${name} joined the room`);
 
-    broadcastMembers(roomCode);
+    broadcastRoster(roomCode);
 
     try {
       socket.emit('room-info', { permanent: await isPermanent(roomCode) });
@@ -525,7 +356,6 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Room ko permanent banana (password ke saath)
   socket.on('make-permanent', async ({ password }) => {
     const { roomCode } = socket.data;
     if (!roomCode) return;
@@ -553,7 +383,6 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Secret chat unlock karne ke liye password
   socket.on('unlock-history', async ({ password }) => {
     const { roomCode } = socket.data;
     if (!roomCode || !db) return;
@@ -580,9 +409,7 @@ io.on('connection', (socket) => {
 
       socket.data.failedAttempts = 0;
       socket.data.unlocked = true;
-      broadcastMembers(roomCode);
 
-      // Sirf aakhri HISTORY_PAGE messages. Purane messages scroll karne par alag se aate hain.
       const msgs = await roomRef(roomCode)
         .collection('secretMessages')
         .orderBy('ts', 'desc')
@@ -590,48 +417,9 @@ io.on('connection', (socket) => {
         .get();
       const history = msgs.docs.map((d) => d.data()).reverse();
       socket.emit('history', history);
-
-      // Notes ke liye: mera points wala dibba bana do aur laal nishan ka count bhejo
-      ensurePointUser(roomCode, socket.data.name);
-      sendNotesBadge(socket);
     } catch (err) {
       console.error('History load failed:', err.message);
       socket.emit('history-error', 'History load nahi ho payi');
-    }
-  });
-
-  // Secret chat band karna (cross dabane par). Baaki secret wale ko notice jata hai.
-  socket.on('leave-secret', () => {
-    announceLeftSecret(socket, false);
-  });
-
-  // Secret se normal chat: aakhri text messages normal chat mein bhejo (kahin save nahi hote)
-  socket.on('switch-to-normal', ({ messages } = {}) => {
-    const { roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked) return;
-
-    const list = Array.isArray(messages) ? messages.slice(-MAX_SWITCH_MESSAGES) : [];
-    const clean = [];
-    for (const m of list) {
-      if (!m || typeof m.message !== 'string' || typeof m.name !== 'string') continue;
-      const text = m.message.trim().slice(0, MAX_MESSAGE_LENGTH);
-      if (!text) continue;
-      clean.push({ name: m.name.slice(0, 100), message: text });
-    }
-
-    // Pehle secret se bahar karo, phir normal chat mein dikhao
-    announceLeftSecret(socket, true);
-
-    for (const m of clean) {
-      const id = makeId();
-      trackNormalMessage(id, roomCode, m.name);
-      io.to(roomCode).emit('chat-message', {
-        id,
-        name: m.name,
-        message: m.message,
-        replyTo: null,
-        fromSecret: true
-      });
     }
   });
 
@@ -655,7 +443,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Secret chat ki media ki list (media button ke liye), MEDIA_PAGE ki kishton mein
+  // Secret chat ki media ki list, MEDIA_PAGE ki kishton mein
   socket.on('get-media', async ({ before } = {}) => {
     const { roomCode, unlocked } = socket.data;
     if (!roomCode || !unlocked || !db) return;
@@ -672,210 +460,32 @@ io.on('connection', (socket) => {
     }
   });
 
-  // ---------- Notes + points (secret chat) ----------
-  // Notes button kholne par: saare notes, sabke points, aur ruki hui requests
-  socket.on('get-notes', async () => {
-    const { roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db) return;
-    try {
-      const base = roomRef(roomCode);
-      const [notesSnap, pointsSnap, pendingSnap] = await Promise.all([
-        base.collection('secretNotes').orderBy('ts', 'desc').limit(NOTES_LIMIT).get(),
-        base.collection('secretPoints').get(),
-        base.collection('pointRequests').where('status', '==', 'pending').get()
-      ]);
-      const notes = notesSnap.docs.map((d) => d.data()); // sabse naya sabse pehle
-      const points = pointsSnap.docs
-        .map((d) => {
-          const x = d.data();
-          return { name: x.name, points: x.points || 0 };
-        })
-        .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-      const pending = pendingSnap.docs.map((d) => d.data()).sort((a, b) => a.ts - b.ts);
-      socket.emit('notes-data', { notes, points, pending });
-    } catch (err) {
-      console.error('Notes load failed:', err.message);
-      socket.emit('notes-error', 'Notes load nahi ho paye, dobara try karo');
-    }
-  });
-
-  // Naya note jodna (koi bhi likh sakta hai)
-  socket.on('add-note', async ({ text } = {}) => {
+  // Secret chat ki apni media delete (sirf bhejne wala hi)
+  socket.on('delete-secret-media', async ({ id } = {}) => {
     const { name, roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db || typeof text !== 'string') return;
-    const clean = text.trim().slice(0, MAX_NOTE_LENGTH);
-    if (!clean) return;
-
-    const note = { id: makeId(), name, text: clean, ts: Date.now() };
+    if (!roomCode || !unlocked || !db || typeof id !== 'string' || id.length > 60) return;
     try {
-      await roomRef(roomCode).collection('secretNotes').doc(note.id).set(note);
-      emitToUnlocked(roomCode, 'note-added', note);
+      const ref = roomRef(roomCode).collection('secretMedia').doc(id);
+      const snap = await ref.get();
+      if (!snap.exists || snap.data().name !== name) return;
+      await ref.delete();
+      await roomRef(roomCode).collection('secretMessages').doc(id).delete();
+      emitToUnlocked(roomCode, 'secret-media-deleted', { id });
+      emitToUnlocked(roomCode, 'secret-notice', { text: name + ' ने अपनी मीडिया डिलीट की' }, socket);
     } catch (err) {
-      console.error('Note save failed:', err.message);
-      socket.emit('notes-error', 'Note save nahi hua, dobara try karo');
+      console.error('Delete media failed:', err.message);
     }
   });
 
-  // Point badhane (+1) ya ghatane (-1) ki request, reason ke saath. Pending save rehti hai.
-  socket.on('point-request', async ({ target, delta, reason } = {}) => {
+  // Secret chat se normal chat mein jaana: baaki secret walon ko ek minute ki suchna
+  // (ye kahin save nahi hoti)
+  socket.on('secret-left', () => {
     const { name, roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db) return;
-    if (typeof target !== 'string' || !target || target.length > 100) return;
-    if (delta !== 1 && delta !== -1) return;
-    if (typeof reason !== 'string') return;
-    const cleanReason = reason.trim().slice(0, MAX_REASON_LENGTH);
-    if (!cleanReason) return;
-
-    try {
-      const userSnap = await pointUserRef(roomCode, target).get();
-      if (!userSnap.exists) return socket.emit('notes-error', 'Ye user nahi mila');
-
-      const req = {
-        id: makeId(),
-        from: name,
-        target,
-        delta,
-        reason: cleanReason,
-        status: 'pending',
-        ts: Date.now()
-      };
-      await roomRef(roomCode).collection('pointRequests').doc(req.id).set(req);
-      emitToUnlocked(roomCode, 'point-request-new', req);
-    } catch (err) {
-      console.error('Point request failed:', err.message);
-      socket.emit('notes-error', 'Request nahi ja payi, dobara try karo');
-    }
+    if (!roomCode || !unlocked) return;
+    socket.data.unlocked = false;
+    emitToUnlocked(roomCode, 'secret-notice', { text: name + ' नॉर्मल चैट में चला गया' }, socket);
   });
 
-  // Request par approve ya deny (request bhejne wale ke alawa koi bhi ek kar sakta hai)
-  socket.on('point-respond', async ({ id, approve } = {}) => {
-    const { name, roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db) return;
-    if (typeof id !== 'string' || !id || id.length > 60 || typeof approve !== 'boolean') return;
-
-    try {
-      const reqRef = roomRef(roomCode).collection('pointRequests').doc(id);
-      const result = await db.runTransaction(async (t) => {
-        // Pehle saari reads, phir writes
-        const reqSnap = await t.get(reqRef);
-        if (!reqSnap.exists) return { error: 'Request nahi mili' };
-        const req = reqSnap.data();
-        if (req.status !== 'pending') return { error: 'Is request par pehle hi jawab ho chuka hai' };
-        if (req.from === name) return { error: 'Apni request khud approve nahi kar sakte' };
-
-        const pRef = pointUserRef(roomCode, req.target);
-        const pSnap = await t.get(pRef);
-        const current = pSnap.exists ? (pSnap.data().points || 0) : 0;
-        const points = approve ? current + req.delta : current;
-
-        const resolvedTs = Date.now();
-        const status = approve ? 'approved' : 'denied';
-        t.update(reqRef, { status, resolvedBy: name, resolvedTs });
-        if (approve) t.set(pRef, { name: req.target, points }, { merge: true });
-
-        return { req: { ...req, status, resolvedBy: name, resolvedTs }, points };
-      });
-
-      if (result.error) return socket.emit('notes-error', result.error);
-      emitToUnlocked(roomCode, 'point-request-resolved', result);
-    } catch (err) {
-      console.error('Point respond failed:', err.message);
-      socket.emit('notes-error', 'Jawab save nahi hua, dobara try karo');
-    }
-  });
-
-  // Ek user ke points ki poori history (kis reason se kya badla, approve / deny)
-  socket.on('get-point-history', async ({ target } = {}) => {
-    const { roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db) return;
-    if (typeof target !== 'string' || !target || target.length > 100) return;
-    try {
-      const snap = await roomRef(roomCode)
-        .collection('pointRequests')
-        .where('target', '==', target)
-        .get();
-      const items = snap.docs
-        .map((d) => d.data())
-        .sort((a, b) => b.ts - a.ts)
-        .slice(0, POINT_HISTORY_LIMIT);
-      socket.emit('point-history', { target, items });
-    } catch (err) {
-      console.error('Point history failed:', err.message);
-      socket.emit('notes-error', 'History load nahi ho payi');
-    }
-  });
-
-  // ---------- Delete (sirf admin password ke saath, sirf secret chat) ----------
-  // Secret media delete: chat se bhi hat jati hai, B2 se bhi, koi notice nahi
-  socket.on('delete-media', async ({ ids, password } = {}) => {
-    const { roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db) return;
-    if (!Array.isArray(ids) || !ids.length || ids.length > 100) return;
-    const cleanIds = ids.filter((i) => typeof i === 'string' && i && i.length <= 60);
-    if (!cleanIds.length) return;
-    if (!checkAdmin(socket, roomCode, password)) return;
-
-    const base = roomRef(roomCode);
-    const deleted = [];
-    let failed = 0;
-    for (const id of cleanIds) {
-      try {
-        const mref = base.collection('secretMedia').doc(id);
-        const snap = await mref.get();
-        if (snap.exists) await deleteStoredFile(snap.data().url);
-        await Promise.all([mref.delete(), base.collection('secretMessages').doc(id).delete()]);
-        deleted.push(id);
-      } catch (err) {
-        failed += 1;
-        console.error('Media delete failed:', err.message);
-      }
-    }
-    if (deleted.length) emitToUnlocked(roomCode, 'media-deleted', { ids: deleted });
-    if (failed) socket.emit('admin-error', 'Kuch media delete nahi ho paye, dobara try karo');
-    else socket.emit('admin-ok');
-  });
-
-  // Kisi user ka points wala dibba delete: points, history, reason sab mit jate hain, aur wo dobara nahi banta
-  socket.on('delete-point-user', async ({ name, password } = {}) => {
-    const { roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db) return;
-    if (typeof name !== 'string' || !name || name.length > 100) return;
-    if (!checkAdmin(socket, roomCode, password)) return;
-
-    try {
-      const base = roomRef(roomCode);
-      const key = roomCode + '|' + name;
-
-      // Pehle "hamesha ke liye hata hua" likh do, taaki wo dobara na bane
-      await deletedPointUserRef(roomCode, name).set({ name, ts: Date.now() });
-      deletedPointUsers.add(key);
-      knownPointUsers.delete(key);
-
-      await pointUserRef(roomCode, name).delete();
-
-      // Uski history + reasons, aur jo requests usne bheji thi aur abhi ruki hain
-      const [toSnap, fromSnap] = await Promise.all([
-        base.collection('pointRequests').where('target', '==', name).get(),
-        base.collection('pointRequests').where('from', '==', name).where('status', '==', 'pending').get()
-      ]);
-      const all = new Map();
-      toSnap.docs.forEach((d) => all.set(d.id, d));
-      fromSnap.docs.forEach((d) => all.set(d.id, d));
-      await deleteDocs(Array.from(all.values()));
-
-      emitToUnlocked(roomCode, 'point-user-deleted', { name });
-      // Laal nishan ka count sabke liye dobara nikalo
-      for (const [, s] of io.sockets.sockets) {
-        if (s.data.roomCode === roomCode && s.data.unlocked) sendNotesBadge(s);
-      }
-      socket.emit('admin-ok');
-    } catch (err) {
-      console.error('Point user delete failed:', err.message);
-      socket.emit('admin-error', 'Delete nahi ho paya, dobara try karo');
-    }
-  });
-
-  // Typing indicator (normal chat)
   socket.on('typing', () => {
     const { name, roomCode } = socket.data;
     if (roomCode) socket.to(roomCode).emit('typing', { name });
@@ -886,7 +496,6 @@ io.on('connection', (socket) => {
     if (roomCode) socket.to(roomCode).emit('stop-typing', { name });
   });
 
-  // Typing indicator (secret chat) - sirf unlocked logon ko dikhta hai
   socket.on('secret-typing', () => {
     const { name, roomCode, unlocked } = socket.data;
     if (!roomCode || !unlocked) return;
@@ -899,7 +508,6 @@ io.on('connection', (socket) => {
     emitToUnlocked(roomCode, 'secret-stop-typing', { name }, socket);
   });
 
-  // Normal text message (kabhi save nahi hoti)
   socket.on('chat-message', (data) => {
     const { name, roomCode } = socket.data;
     if (!roomCode) return;
@@ -913,7 +521,6 @@ io.on('connection', (socket) => {
     io.to(roomCode).emit('chat-message', { id, name, message, replyTo });
   });
 
-  // Normal chat ka message edit karna (sirf apna hi message)
   socket.on('edit-message', ({ id, newText } = {}) => {
     const { name, roomCode } = socket.data;
     if (!roomCode || typeof id !== 'string' || typeof newText !== 'string') return;
@@ -927,14 +534,12 @@ io.on('connection', (socket) => {
     io.to(roomCode).emit('message-edited', { id, newText: text });
   });
 
-  // Normal chat mein dil lagana / hatana (kabhi save nahi hota)
   socket.on('heart', ({ id, on } = {}) => {
     const { name, roomCode } = socket.data;
     if (!roomCode || typeof id !== 'string' || id.length > 60 || typeof on !== 'boolean') return;
     io.to(roomCode).emit('heart', { id, name, on });
   });
 
-  // Normal media message (kabhi save nahi hoti)
   socket.on('media-message', ({ url, type, replyTo }) => {
     const { name, roomCode } = socket.data;
     if (!roomCode) return;
@@ -948,7 +553,6 @@ io.on('connection', (socket) => {
     });
   });
 
-  // Secret chat ka text message - sirf unlocked logon ko dikhta hai, hamesha save hota hai
   socket.on('secret-message', (data) => {
     const { name, roomCode, unlocked } = socket.data;
     if (!roomCode || !unlocked) return;
@@ -963,7 +567,6 @@ io.on('connection', (socket) => {
     saveSecretMessage(roomCode, msg);
   });
 
-  // Secret chat ka message edit karna (sirf apna hi text message)
   socket.on('edit-secret-message', async ({ id, newText } = {}) => {
     const { name, roomCode, unlocked } = socket.data;
     if (!roomCode || !unlocked || !db) return;
@@ -988,7 +591,6 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Secret chat mein dil lagana / hatana - database mein save hota hai
   socket.on('secret-heart', async ({ id, on } = {}) => {
     const { name, roomCode, unlocked } = socket.data;
     if (!roomCode || !unlocked || !db) return;
@@ -1010,7 +612,6 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Secret chat ka media message
   socket.on('secret-media-message', ({ url, type, replyTo }) => {
     const { name, roomCode, unlocked } = socket.data;
     if (!roomCode || !unlocked) return;
@@ -1023,7 +624,6 @@ io.on('connection', (socket) => {
   });
 
   // ---------- Call (audio / video) ----------
-  // Call shuru karna: room ke baaki logon ko "incoming call" dikhega
   socket.on('call-start', ({ secret } = {}) => {
     const { name, roomCode, unlocked } = socket.data;
     if (!roomCode || socket.data.callPeer) return;
@@ -1038,14 +638,12 @@ io.on('connection', (socket) => {
     });
   });
 
-  // Uthane se pehle caller ne khud kaat diya
   socket.on('call-cancel', () => {
     if (!socket.data.roomCode || socket.data.callPeer) return;
     emitToOthersForCall(socket, socket.data.callSecret, 'call-cancelled', { from: socket.id });
     socket.data.callSecret = false;
   });
 
-  // Samne wale ne uthaya ya kaata
   socket.on('call-response', ({ to, accepted } = {}) => {
     const caller = callTarget(socket, to);
     if (!caller) return;
@@ -1066,7 +664,6 @@ io.on('connection', (socket) => {
     caller.emit('call-response', { from: socket.id, name: socket.data.name, accepted: true });
   });
 
-  // WebRTC ke signals (offer, answer, ice, video request/accept/decline) seedha dusre banda tak
   socket.on('call-signal', ({ to, data } = {}) => {
     if (socket.data.callPeer !== to) return;
     const target = callTarget(socket, to);
@@ -1084,12 +681,8 @@ io.on('connection', (socket) => {
 
     socket.to(roomCode).emit('stop-typing', { name });
     emitToUnlocked(roomCode, 'secret-stop-typing', { name }, socket);
+    broadcastRoster(roomCode, socket.id);
 
-    // Ye socket ab hat chuka hai, isliye member list dobara bhejo
-    setTimeout(() => broadcastMembers(roomCode), 50);
-
-    // Agar isi naam ka koi aur connection isi room mein abhi bhi hai
-    // (jaise dobara judne ke baad purana connection der se band hua), to "left" nahi dikhana
     let stillHere = false;
     for (const [, s] of io.sockets.sockets) {
       if (s.id !== socket.id && s.data.roomCode === roomCode && s.data.name === name) {
