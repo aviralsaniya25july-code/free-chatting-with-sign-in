@@ -15,7 +15,6 @@ body {
 }
 body.swiping { user-select: none; -webkit-user-select: none; }
 
-/* Icons (SVG) */
 .ic { width: 20px; height: 20px; fill: currentColor; display: block; }
 
 #join-screen {
@@ -61,7 +60,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #chat-header {
   background: #764ba2;
   color: white;
-  padding: 16px;
+  padding: 14px 16px;
   font-size: 18px;
   font-weight: bold;
   display: flex;
@@ -70,97 +69,63 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   gap: 8px;
 }
 #room-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#header-actions { display: flex; align-items: center; gap: 8px; }
 
-/* Room mein kitne log: gol count nishan */
-#members-btn {
-  border: none;
-  background: rgba(255,255,255,0.25);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  height: 28px;
-  min-width: 44px;
-  padding: 0 8px;
-  border-radius: 14px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  flex-shrink: 0;
-}
-#members-btn .ic { width: 14px; height: 14px; }
-.secret-head #members-btn-s { background: rgba(255,255,255,0.2); color: #fff; }
-#members-pop {
-  display: none;
-  position: absolute;
-  top: 56px;
-  left: 12px;
-  z-index: 15;
-  background: #fff;
-  color: #333;
-  border-radius: 12px;
-  padding: 10px 14px;
-  min-width: 170px;
-  max-width: 80%;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
-  font-size: 14px;
-  font-weight: 400;
-}
-#members-pop .mp-title { font-size: 12px; color: #888; margin-bottom: 6px; }
-#members-pop .mp-name { padding: 4px 0; }
-#members-pop .mp-me { color: #764ba2; font-weight: 600; }
-
-/* Secret chat se kaun bahar gaya: system notice */
-.sys-secret { color: #764ba2; }
-
-/* Switch to normal chat button */
-.switch-btn {
+/* Header ke sabhi gol buttons ek jaise */
+.hbtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   border: none;
   background: rgba(255,255,255,0.2);
   color: #fff;
-  font-size: 12px;
-  padding: 6px 10px;
-  border-radius: 14px;
-  cursor: pointer;
-}
-
-#header-actions { display: flex; align-items: center; gap: 8px; }
-.hdr-btn {
-  border: none;
-  background: rgba(255,255,255,0.2);
-  color: white;
-  font-size: 14px;
-  padding: 6px 10px;
-  border-radius: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  font-size: 15px;
 }
-#perm-btn {
-  border: none;
-  background: rgba(255,255,255,0.2);
-  color: white;
-  font-size: 12px;
-  padding: 6px 10px;
-  border-radius: 14px;
-  cursor: pointer;
-  display: none;
-}
-#heart-btn {
-  display: none;
-  border: none;
-  background: transparent;
-  font-size: 18px;
-  cursor: pointer;
-  opacity: 0.55;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
+.hbtn .ic { width: 18px; height: 18px; }
+.hbtn.pill { width: auto; border-radius: 17px; padding: 0 12px; font-size: 12px; }
+#perm-btn { display: none; }
+#heart-btn { display: none; opacity: 0.85; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
-/* Messages area (normal chat aur secret chat dono ke liye) */
+/* Rooms mein kitne log, chhota laal badge */
+.mem-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  padding: 0 4px;
+  font-weight: 600;
+}
+#mem-list {
+  display: none;
+  position: absolute;
+  top: 62px;
+  right: 12px;
+  width: 200px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  z-index: 70;
+  padding: 10px 12px;
+  color: #333;
+}
+.mem-title { font-size: 12px; color: #888; margin-bottom: 6px; }
+.mem-name { font-size: 14px; padding: 5px 0; border-bottom: 1px solid #eee; }
+
 #messages, #history-list {
   flex: 1;
   padding: 16px;
@@ -200,6 +165,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .msg img, .msg video { max-width: 220px; border-radius: 10px; display: block; margin-top: 4px; }
 .msg .bubble a[download] { display: inline-block; margin-top: 4px; }
 .system-msg { text-align: center; color: #999; font-size: 13px; margin: 8px 0; }
+.system-msg.notice { font-style: italic; }
 .hist-empty { text-align: center; color: #999; margin-top: 30px; font-size: 14px; }
 .history-loader { text-align: center; color: #999; font-size: 12px; padding: 6px; }
 
@@ -254,23 +220,15 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 .play-circle svg { width: 24px; height: 24px; fill: #fff; margin-left: 3px; }
 
-/* Jo message abhi gaya nahi (network nahi hai) - ghadi wala nishan */
 .msg.pending .bubble { opacity: 0.7; }
 .msg .clock { font-size: 11px; margin-left: 6px; }
-
-/* Double tap se laga dil */
 .msg .hearts { font-size: 13px; margin-top: 2px; }
-
-/* Edit: hold karne par message edit mode mein jata hai aur peela outline dikhta hai */
 .msg.editing .bubble { outline: 3px solid #ffd54f; }
 .msg { -webkit-touch-callout: none; }
 .edited-tag { font-size: 10px; opacity: 0.7; margin-left: 4px; }
-
-/* Links neele rang mein dikhenge (apne purple bubble mein halka neela) */
 .msg a.chat-link { color: #1a73e8; text-decoration: underline; word-break: break-all; }
 .msg.mine a.chat-link { color: #8ecbff; }
 
-/* Message ke andar quoted reply */
 .quoted {
   border-left: 3px solid #764ba2;
   background: rgba(0,0,0,0.08);
@@ -282,11 +240,8 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 .msg.mine .quoted { border-left-color: white; background: rgba(255,255,255,0.2); }
 .quoted .q-name { font-weight: bold; }
-
-/* Highlight jab quoted message pe click ho */
 .msg.highlight .bubble { outline: 3px solid #ffd54f; }
 
-/* Typing indicator (sada text: "Naam is typing...") - normal aur secret dono mein */
 .typing-line {
   height: 22px;
   padding: 2px 16px 0;
@@ -298,7 +253,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   text-overflow: ellipsis;
 }
 
-/* Reply preview (input ke upar) */
 .reply-preview {
   display: none;
   padding: 8px 12px;
@@ -323,7 +277,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   color: #764ba2;
 }
 
-/* Input area (normal aur secret dono) */
 .input-row {
   display: flex;
   padding: 12px;
@@ -356,7 +309,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 .input-row input[type=file] { display: none; }
 
-/* Overlays (password box + secret chat) */
 .overlay {
   display: none;
   position: absolute;
@@ -383,7 +335,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   border-radius: 8px;
   font-size: 14px;
 }
-#modal-error, #reason-error, #admin-error { color: #d32f2f; font-size: 12px; min-height: 16px; margin: 4px 0; }
+#modal-error { color: #d32f2f; font-size: 12px; min-height: 16px; margin: 4px 0; }
 .modal-actions { display: flex; gap: 8px; margin-top: 6px; }
 .modal-actions button {
   flex: 1;
@@ -393,8 +345,8 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   cursor: pointer;
   font-size: 14px;
 }
-#modal-cancel, #reason-cancel, #admin-cancel, #hold-cancel { background: #e0e0e0; }
-#modal-ok, #reason-ok { background: #764ba2; color: white; }
+#modal-cancel { background: #e0e0e0; }
+#modal-ok { background: #764ba2; color: white; }
 
 .secret-box {
   background: white;
@@ -406,34 +358,40 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .secret-head {
   background: #4a2468;
   color: white;
-  padding: 14px 16px;
+  padding: 12px 16px;
   font-weight: bold;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
 }
-.secret-head button {
-  border: none;
-  background: transparent;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.secret-head button .ic { width: 22px; height: 22px; }
-.secret-head button.app-ic {
-  width: 30px;
-  height: 30px;
-  background: #fff;
-  border-radius: 8px;
-}
-.secret-head button.app-ic .ic { width: 24px; height: 24px; }
-.secret-actions { display: flex; align-items: center; gap: 12px; }
+.secret-head .hbtn { background: rgba(255,255,255,0.2); }
+.secret-actions { display: flex; align-items: center; gap: 8px; }
 
 /* Secret media (gallery) */
 #media-panel { z-index: 20; }
+.media-bar {
+  display: none;
+  padding: 8px 12px;
+  background: #efe6f7;
+  border-bottom: 1px solid #ddd;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #4a2468;
+}
+.media-bar.on { display: flex; }
+.media-bar button {
+  border: none;
+  background: #764ba2;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-left: 6px;
+  font-size: 12px;
+}
+.media-bar button.ghost { background: #ccc; color: #333; }
 #media-grid {
   flex: 1;
   overflow-y: auto;
@@ -444,6 +402,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   align-content: start;
   background: #f5f5f5;
 }
+.media-item { position: relative; }
 .media-item a { display: block; }
 .media-item img, .media-item video {
   width: 100%;
@@ -453,6 +412,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   display: block;
   background: #ddd;
 }
+.media-item.sel img, .media-item.sel video { outline: 3px solid #764ba2; }
 .media-item small { display: block; font-size: 10px; color: #777; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grid-note { grid-column: 1 / -1; text-align: center; color: #999; font-size: 13px; padding: 10px; }
 .grid-note button {
@@ -463,118 +423,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   border-radius: 16px;
   cursor: pointer;
 }
-
-/* Notes + points (secret chat) */
-#notes-panel { z-index: 20; }
-#notes-btn { position: relative; }
-#notes-dot {
-  display: none;
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #ff3b30;
-  border: 2px solid #4a2468;
-}
-#notes-body {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 12px;
-  background: #f5f5f5;
-}
-.nsec-title { font-size: 13px; font-weight: 600; color: #4a2468; margin: 12px 0 6px; }
-.nsec-title:first-child { margin-top: 0; }
-.small-note { text-align: center; color: #999; font-size: 12px; padding: 8px; }
-#points-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.pbox {
-  background: #fff;
-  border-radius: 12px;
-  padding: 10px 8px;
-  text-align: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
-}
-.pname { font-size: 13px; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pval { font-size: 32px; font-weight: 700; color: #764ba2; margin: 4px 0 8px; }
-.pact { display: flex; justify-content: center; gap: 8px; }
-.pact button {
-  width: 34px;
-  height: 34px;
-  border: none;
-  border-radius: 50%;
-  background: #764ba2;
-  color: #fff;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.pact button.hist { background: #e0e0e0; color: #4a2468; }
-.pact button .ic { width: 18px; height: 18px; }
-.req-card, .note-item, .hist-item {
-  background: #fff;
-  border-radius: 10px;
-  padding: 8px 10px;
-  margin-bottom: 6px;
-  font-size: 13px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  word-break: break-word;
-}
-.req-top { font-weight: 600; color: #333; }
-.req-why { color: #555; margin-top: 2px; }
-.req-wait { color: #999; font-size: 12px; margin-top: 4px; }
-.req-actions { display: flex; gap: 8px; margin-top: 8px; }
-.req-actions button {
-  flex: 1;
-  padding: 8px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  color: #fff;
-}
-.req-actions button.ok { background: #34c759; }
-.req-actions button.no { background: #ff3b30; }
-.req-actions button:disabled { opacity: 0.5; }
-.note-meta { font-size: 11px; color: #999; margin-bottom: 2px; }
-.note-text { white-space: pre-wrap; color: #333; }
-.note-text a.chat-link { color: #1a73e8; text-decoration: underline; word-break: break-all; }
-.note-add { border: none; border-radius: 12px; margin-bottom: 8px; padding: 8px; }
-#reason-panel, #phist-panel { z-index: 25; }
-#phist-list { flex: 1; overflow-y: auto; padding: 12px; background: #f5f5f5; }
-.hist-sign { font-weight: 700; margin-right: 6px; }
-.hist-sign.plus { color: #2e9e4f; }
-.hist-sign.minus { color: #d32f2f; }
-.hist-status { font-size: 12px; margin-left: 4px; }
-.hist-meta { font-size: 11px; color: #999; margin-top: 3px; }
-
-/* Delete (sirf admin): media select, hold menu, admin password box */
-.media-item { position: relative; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.media-item.sel img, .media-item.sel video { outline: 3px solid #ffd54f; outline-offset: -3px; opacity: 0.65; }
-.media-item.sel::after {
-  content: '\2713';
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #ffd54f;
-  color: #4a2468;
-  font-size: 14px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.pbox { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-#hold-panel { z-index: 26; }
-#admin-panel { z-index: 28; }
-.modal-actions button.danger { background: #ff3b30; color: #fff; }
 
 /* Call screen (iPhone jaisa) */
 #call-screen {
@@ -659,7 +507,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #call-controls button.active { background: #fff; color: #1b1b24; }
 #call-controls button.end { background: #ff3b30; color: #fff; }
 
-/* Call aane par poori screen (hara aur laal gol button) */
 #incoming-screen {
   z-index: 40;
   flex-direction: column;
@@ -717,7 +564,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 </head>
 <body>
 
-<!-- Saare icons ek jagah (SVG) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
@@ -727,14 +573,8 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
-    <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
-    <!-- Notes ka icon -->
-    <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
-    <!-- History (ghadi) ka icon -->
-    <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></symbol>
-    <!-- Delete (dustbin) ka icon -->
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
-    <!-- Photos (gallery) ka rangeen phool -->
+    <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
     <symbol id="i-photos" viewBox="0 0 24 24">
       <ellipse cx="12" cy="6.6" rx="3" ry="4.6" fill="#f5584f" opacity=".85"/>
       <ellipse cx="12" cy="6.6" rx="3" ry="4.6" fill="#ff9a2e" opacity=".85" transform="rotate(45 12 12)"/>
@@ -758,15 +598,19 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 <div id="chat-screen">
   <div id="chat-header">
     <span id="room-title">Room: <span id="room-label"></span></span>
-    <button id="members-btn" class="hdr-btn" onclick="toggleMembers(false)" title="Room members"><svg class="ic"><use href="#i-people"/></svg><span id="members-count">1</span></button>
     <span id="header-actions">
-      <button id="call-btn" class="hdr-btn" onclick="startCall(false)" title="Call"><svg class="ic"><use href="#i-phone"/></svg></button>
-      <button id="perm-btn">&#128204; Make permanent</button>
-      <button id="heart-btn">&#10084;&#65039;</button>
+      <button class="hbtn mem-btn" onclick="toggleMembers(event)" title="Room mein log"><svg class="ic"><use href="#i-people"/></svg><span class="mem-count">0</span></button>
+      <button id="call-btn" class="hbtn" onclick="startCall(false)" title="Call"><svg class="ic"><use href="#i-phone"/></svg></button>
+      <button id="perm-btn" class="hbtn pill">&#128204; Make permanent</button>
+      <button id="heart-btn" class="hbtn" title="Secret chat">&#10084;&#65039;</button>
     </span>
   </div>
 
-  <!-- Normal chat -->
+  <div id="mem-list">
+    <div class="mem-title">Room mein</div>
+    <div id="mem-names"></div>
+  </div>
+
   <div id="messages"></div>
   <div id="typing-indicator" class="typing-line"></div>
   <div id="reply-preview" class="reply-preview">
@@ -780,7 +624,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <button onclick="sendMessage()">&#10148;</button>
   </div>
 
-  <!-- Password box -->
   <div id="modal" class="overlay">
     <div class="modal-box">
       <h3 id="modal-title"></h3>
@@ -795,22 +638,20 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
   </div>
 
-  <!-- Secret chat (apna alag chat, hamesha save hota hai) -->
+  <!-- Secret chat -->
   <div id="history-panel" class="overlay">
     <div class="secret-box">
       <div class="secret-head">
         <span>&#10084;&#65039; Secret chat</span>
         <span class="secret-actions">
-          <button id="members-btn-s" class="hdr-btn" onclick="toggleMembers(true)" title="Room members"><svg class="ic" style="width:14px;height:14px"><use href="#i-people"/></svg><span id="members-count-s">1</span></button>
-          <button class="switch-btn" onclick="switchToNormal()">Switch to normal chat</button>
-          <button id="notes-btn" onclick="openNotes()" title="Notes"><svg class="ic"><use href="#i-note"/></svg><span id="notes-dot"></span></button>
-          <button class="app-ic" onclick="openMedia()" title="Media"><svg class="ic"><use href="#i-photos"/></svg></button>
-          <button onclick="startCall(true)" title="Call"><svg class="ic"><use href="#i-phone"/></svg></button>
-          <button onclick="closeHistory()">&#10006;</button>
+          <button class="hbtn mem-btn" onclick="toggleMembers(event)" title="Room mein log"><svg class="ic"><use href="#i-people"/></svg><span class="mem-count">0</span></button>
+          <button class="hbtn" onclick="goNormal(true)" title="Normal chat mein jao"><svg class="ic"><use href="#i-switch"/></svg></button>
+          <button class="hbtn" onclick="openMedia()" title="Media"><svg class="ic"><use href="#i-photos"/></svg></button>
+          <button class="hbtn" onclick="startCall(true)" title="Call"><svg class="ic"><use href="#i-phone"/></svg></button>
+          <button class="hbtn" onclick="goNormal(false)" title="Band karo">&#10006;</button>
         </span>
       </div>
       <div id="history-list"></div>
-      <div id="secret-sys-box"></div>
       <div id="secret-typing-indicator" class="typing-line"></div>
       <div id="secret-reply-preview" class="reply-preview">
         <div class="rp-text" id="secret-rp-text"></div>
@@ -829,85 +670,17 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   <div id="media-panel" class="overlay">
     <div class="secret-box">
       <div class="secret-head">
-        <span id="media-title">Secret media</span>
-        <span class="secret-actions">
-          <button id="media-del-btn" style="display:none" onclick="deleteSelectedMedia()" title="Delete"><svg class="ic"><use href="#i-trash"/></svg></button>
-          <button onclick="mediaHeadClose()">&#10006;</button>
+        <span>Secret media</span>
+        <button class="hbtn" onclick="closeMedia()">&#10006;</button>
+      </div>
+      <div id="media-bar" class="media-bar">
+        <span id="media-sel-count">0 chune</span>
+        <span>
+          <button class="ghost" onclick="clearSelection()">Rad karo</button>
+          <button onclick="deleteSelectedMedia()">Delete</button>
         </span>
       </div>
       <div id="media-grid"></div>
-    </div>
-  </div>
-
-  <!-- Notes + points (secret chat) -->
-  <div id="notes-panel" class="overlay">
-    <div class="secret-box">
-      <div class="secret-head">
-        <span>Notes</span>
-        <button onclick="closeNotes()">&#10006;</button>
-      </div>
-      <div id="notes-body">
-        <div class="nsec-title">Points</div>
-        <div id="points-row"></div>
-        <div class="nsec-title">Approval ke liye ruki requests</div>
-        <div id="pending-list"></div>
-        <div class="nsec-title">Notes</div>
-        <div class="input-row note-add">
-          <input type="text" id="note-input" placeholder="Naya note likho" maxlength="1000">
-          <button onclick="sendNote()">&#10148;</button>
-        </div>
-        <div id="notes-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Point badhane / ghatane se pehle reason likhne ka box -->
-  <div id="reason-panel" class="overlay">
-    <div class="modal-box">
-      <h3 id="reason-title"></h3>
-      <p>Reason likhna zaroori hai. Dusre ke approve karne par hi point badlega.</p>
-      <input type="text" id="reason-input" maxlength="300" placeholder="Reason">
-      <div id="reason-error"></div>
-      <div class="modal-actions">
-        <button id="reason-cancel">Cancel</button>
-        <button id="reason-ok">Send</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ek user ke points ki history -->
-  <div id="phist-panel" class="overlay">
-    <div class="secret-box">
-      <div class="secret-head">
-        <span id="phist-title">History</span>
-        <button onclick="closePointHistory()">&#10006;</button>
-      </div>
-      <div id="phist-list"></div>
-    </div>
-  </div>
-
-  <!-- Point wale dibbe par hold karne par: Delete ka option -->
-  <div id="hold-panel" class="overlay">
-    <div class="modal-box">
-      <h3 id="hold-title"></h3>
-      <div class="modal-actions">
-        <button id="hold-cancel">Cancel</button>
-        <button id="hold-delete" class="danger">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin password (delete karne ke liye) -->
-  <div id="admin-panel" class="overlay">
-    <div class="modal-box">
-      <h3>Delete (admin only)</h3>
-      <p id="admin-what"></p>
-      <input type="password" id="admin-pass" placeholder="Enter admin password to delete">
-      <div id="admin-error"></div>
-      <div class="modal-actions">
-        <button id="admin-cancel">Cancel</button>
-        <button id="admin-ok" class="danger">Delete</button>
-      </div>
     </div>
   </div>
 
@@ -941,7 +714,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
   </div>
 
-  <div id="members-pop"></div>
   <div id="toast"></div>
 </div>
 
@@ -949,7 +721,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 <script>
 const socket = io();
 
-// Page ke important elements (sabse upar taaki neeche ke code mein kaam aayein)
 const messagesBox = document.getElementById('messages');
 const historyList = document.getElementById('history-list');
 const historyPanel = document.getElementById('history-panel');
@@ -958,7 +729,6 @@ const secretMsgInput = document.getElementById('secret-msg-input');
 const typingLine = document.getElementById('typing-indicator');
 const secretTypingLine = document.getElementById('secret-typing-indicator');
 
-// Server ke saath same: ek baar mein kitne secret messages aate hain
 const HISTORY_PAGE = 100;
 
 let myName = "";
@@ -973,19 +743,16 @@ let secretIsTyping = false;
 const typingUsers = new Set();
 const secretTypingUsers = new Set();
 
-/* Jo messages network na hone ki wajah se ruke hue hain (sirf page khula rehne tak) */
-const pending = [];        // normal chat
-const pendingSecret = [];  // secret chat
+const pending = [];
+const pendingSecret = [];
 let pendingCounter = 0;
 
-/* Dobara jodne ke liye */
 let hadConnected = false;
 let awaitingRejoin = false;
 let awaitingSecret = false;
-let secretPass = '';   // sirf memory mein, refresh karte hi hat jata hai
+let secretPass = '';
 let triedPass = '';
 
-/* Secret chat mein upar scroll karne par purane messages */
 let historyHasMore = false;
 let historyLoadingMore = false;
 let historyOldestTs = null;
@@ -1007,98 +774,42 @@ function joinRoom() {
   document.getElementById('room-label').innerText = room;
 }
 
-/* ---------- Room members (gol count nishan) ---------- */
-let membersAll = [];
-let membersSecret = [];
-const membersPop = document.getElementById('members-pop');
-let membersPopFor = null; // false = normal chat, true = secret chat
-
-socket.on('members', (m) => {
-  membersAll = (m && m.all) || [];
-  membersSecret = (m && m.secret) || [];
-  const n = membersAll.length;
-  const ns = membersSecret.length;
-  const c1 = document.getElementById('members-count');
-  const c2 = document.getElementById('members-count-s');
-  if (c1) c1.innerText = n;
-  if (c2) c2.innerText = ns;
-  if (membersPop.style.display === 'block') renderMembersPop();
-});
-
-function renderMembersPop() {
-  const isSecret = membersPopFor === true;
-  const list = isSecret ? membersSecret : membersAll;
-  membersPop.innerHTML = '';
-  const t = document.createElement('div');
-  t.className = 'mp-title';
-  t.innerText = (isSecret ? 'Secret chat mein ' : 'Room mein ') + list.length + (list.length === 1 ? ' vyakti' : ' log');
-  membersPop.appendChild(t);
-  list.forEach((nm) => {
+/* ---------- Room mein kitne log ---------- */
+socket.on('room-members', ({ count, names }) => {
+  document.querySelectorAll('.mem-count').forEach((el) => { el.innerText = count; });
+  const box = document.getElementById('mem-names');
+  box.innerHTML = '';
+  if (!names || !names.length) {
     const d = document.createElement('div');
-    d.className = 'mp-name' + (nm === myName ? ' mp-me' : '');
-    d.innerText = nm + (nm === myName ? ' (you)' : '');
-    membersPop.appendChild(d);
-  });
-}
-
-function toggleMembers(isSecret) {
-  if (membersPop.style.display === 'block' && membersPopFor === isSecret) {
-    membersPop.style.display = 'none';
+    d.className = 'mem-name';
+    d.innerText = 'Koi nahi';
+    box.appendChild(d);
     return;
   }
-  membersPopFor = isSecret;
-  renderMembersPop();
-  membersPop.style.display = 'block';
-}
-
-// Bahar kahin dabane par list band
-document.addEventListener('click', (e) => {
-  if (membersPop.style.display !== 'block') return;
-  if (e.target.closest('#members-pop, #members-btn, #members-btn-s')) return;
-  membersPop.style.display = 'none';
-});
-
-/* ---------- Secret se normal chat mein jana ---------- */
-// Screen par jo aakhri text messages dikh rahe hain (max 5), photo / video nahi
-function visibleSecretTexts() {
-  const box = historyList.getBoundingClientRect();
-  const out = [];
-  historyList.querySelectorAll('.msg').forEach((el) => {
-    if (el.classList.contains('pending')) return;
-    const textEl = el.querySelector('.msg-text');
-    if (!textEl) return; // media message, chhod do
-    const r = el.getBoundingClientRect();
-    if (r.bottom < box.top || r.top > box.bottom) return; // screen par nahi hai
-    const senderEl = el.querySelector('.sender');
-    const nm = el.classList.contains('mine') ? myName : (senderEl ? senderEl.innerText : '');
-    out.push({ name: nm, message: textEl.innerText });
+  names.forEach((n) => {
+    const d = document.createElement('div');
+    d.className = 'mem-name';
+    d.innerText = n;
+    box.appendChild(d);
   });
-  return out.slice(-5);
-}
-
-function switchToNormal() {
-  if (!socket.connected) return toast('Network nahi hai');
-  const msgs = visibleSecretTexts();
-  socket.emit('switch-to-normal', { messages: msgs });
-  closeHistory(true); // true = server ko pehle hi bata diya, dobara leave-secret mat bhejo
-}
-
-/* Secret chat mein: kisi ne secret chat chhodi / normal chat mein gaya (sirf 1 minute dikhega) */
-socket.on('secret-left', ({ name, switched }) => {
-  if (!secretIsOpen() || name === myName) return;
-  const box = document.getElementById('secret-sys-box');
-  if (!box) return;
-  const d = document.createElement('div');
-  d.className = 'system-msg sys-secret';
-  d.innerText = switched ? (name + ' normal chat mein chala gaya') : (name + ' ne secret chat band ki');
-  box.appendChild(d);
-  historyList.scrollTop = historyList.scrollHeight;
-  setTimeout(() => { d.remove(); }, 60 * 1000);
 });
 
-/* ---------- Network toot-ne par apne aap dobara jodna ---------- */
+function toggleMembers(e) {
+  if (e) e.stopPropagation();
+  const l = document.getElementById('mem-list');
+  l.style.display = l.style.display === 'block' ? 'none' : 'block';
+}
+
+document.addEventListener('click', (e) => {
+  const l = document.getElementById('mem-list');
+  if (l.style.display === 'block' && !e.target.closest('#mem-list') && !e.target.closest('.mem-btn')) {
+    l.style.display = 'none';
+  }
+});
+
+/* ---------- Network toot-ne par apne aap dobara jodna (ye hissa wahi hai) ---------- */
 socket.on('connect', () => {
-  if (!hadConnected) { hadConnected = true; return; } // pehli baar ka connect, kuch nahi karna
+  if (!hadConnected) { hadConnected = true; return; }
   if (!joined) return;
 
   typingUsers.clear();
@@ -1106,17 +817,14 @@ socket.on('connect', () => {
   renderTyping(typingLine, typingUsers);
   renderTyping(secretTypingLine, secretTypingUsers);
 
-  // Room mein wapas judo (rejoin: true taaki "joined" ka message dobara na aaye)
   awaitingRejoin = true;
   socket.emit('join-room', { name: myName, roomCode: myRoom, rejoin: true });
 
-  // Agar secret chat khuli thi to use bhi apne aap unlock karo
   if (secretIsOpen() && secretPass) {
     awaitingSecret = true;
     socket.emit('unlock-history', { password: secretPass, rejoin: true });
   }
 
-  // Agar server ka jawab na aaye to bhi ruke hue messages bhej do
   setTimeout(() => { if (awaitingRejoin) flushPending(); }, 2500);
 });
 
@@ -1127,9 +835,7 @@ socket.on('disconnect', (reason) => {
   renderTyping(secretTypingLine, secretTypingUsers);
   isTyping = false;
   secretIsTyping = false;
-  // Call chal rahi thi to network jaate hi khatam
   if (callState !== 'idle') cleanupCall('Network toot gaya, call khatam');
-  // Agar server ne khud kaata hai to browser apne aap try nahi karta, hum karenge
   if (reason === 'io server disconnect') socket.connect();
 });
 
@@ -1160,7 +866,6 @@ function flushSecretPending() {
   }
 }
 
-// Network nahi hai to message ghadi ke nishan ke saath screen par ruka rehta hai
 function queueMessage(isSecret, event, payload) {
   const id = 'pending-' + (++pendingCounter);
   let el;
@@ -1201,7 +906,6 @@ function sendMessage() {
   stopTyping();
 }
 
-/* ---------- Typing indicator (sada text, normal chat) ---------- */
 function renderTyping(el, set) {
   const names = Array.from(set);
   if (names.length === 0) el.innerText = '';
@@ -1229,7 +933,6 @@ function stopTyping() {
 socket.on('typing', ({ name }) => { typingUsers.add(name); updateTypingText(); });
 socket.on('stop-typing', ({ name }) => { typingUsers.delete(name); updateTypingText(); });
 
-/* ---------- Typing indicator (secret chat) ---------- */
 secretMsgInput.addEventListener('input', () => {
   if (!secretIsTyping && socket.connected) { secretIsTyping = true; socket.emit('secret-typing'); }
   clearTimeout(secretTypingTimeout);
@@ -1253,7 +956,6 @@ socket.on('secret-stop-typing', ({ name }) => {
   renderTyping(secretTypingLine, secretTypingUsers);
 });
 
-/* ---------- Reply (normal chat) ---------- */
 function startReply(id, name, preview) {
   replyingTo = { id, name, preview };
   document.getElementById('rp-text').innerText = 'Replying to ' + name + ': ' + preview;
@@ -1281,8 +983,7 @@ function buildQuotedHtml(replyTo) {
     '<div>' + escapeHtml(replyTo.preview) + '</div></div>';
 }
 
-/* ---------- Swipe to reply (normal aur secret dono chat ke liye) ---------- */
-let suppressTapUntil = 0; // swipe/hold ke baad galti se double-tap na ginna
+let suppressTapUntil = 0;
 
 function attachSwipe(container, onTrigger) {
   const SWIPE_TRIGGER = 40;
@@ -1302,7 +1003,6 @@ function attachSwipe(container, onTrigger) {
     const dy = e.clientY - sw.startY;
 
     if (!sw.active) {
-      // Upar-neeche scroll ho raha hai to swipe cancel
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
       if (dx > 10 && dx > Math.abs(dy)) {
         sw.active = true;
@@ -1339,7 +1039,6 @@ function attachSwipe(container, onTrigger) {
 attachSwipe(messagesBox, (r) => startReply(r.id, r.name, r.preview));
 attachSwipe(historyList, (r) => startSecretReply(r));
 
-/* ---------- Double tap se dil (normal aur secret dono chat) ---------- */
 let lastTap = { el: null, t: 0 };
 
 function attachDoubleTap(container) {
@@ -1362,7 +1061,7 @@ attachDoubleTap(historyList);
 
 function toggleHeart(container, el) {
   const id = el.getAttribute('data-id');
-  if (!id || id.indexOf('pending-') === 0 || !socket.connected) return;
+  if (!id || id.indexOf('pending-') === 0 || id.indexOf('local-') === 0 || !socket.connected) return;
   const isSecret = container === historyList;
   const on = !(el._hearts && el._hearts.has(myName));
   socket.emit(isSecret ? 'secret-heart' : 'heart', { id: id, on: on });
@@ -1391,13 +1090,12 @@ function applyHeart(container, id, name, on) {
 socket.on('heart', ({ id, name, on }) => applyHeart(messagesBox, id, name, on));
 socket.on('secret-heart', ({ id, name, on }) => applyHeart(historyList, id, name, on));
 
-/* ---------- Media upload: seedha phone se Backblaze (Render se nahi guzarti) ---------- */
+/* ---------- Media upload: seedha phone se Backblaze ---------- */
 async function uploadFile(file, isSecret) {
   if (file.size > 100 * 1024 * 1024) throw new Error('too-big');
   toast('Uploading...');
 
   try {
-    // 1) server se chhota upload-link lo
     const pres = await fetch('/presign-upload', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1406,7 +1104,6 @@ async function uploadFile(file, isSecret) {
     if (!pres.ok) throw new Error('presign');
     const p = await pres.json();
 
-    // 2) file seedha Backblaze ko bhejo
     const put = await fetch(p.uploadUrl, {
       method: 'PUT',
       headers: { 'Content-Type': file.type },
@@ -1416,7 +1113,6 @@ async function uploadFile(file, isSecret) {
 
     return { url: p.url, type: file.type };
   } catch (err) {
-    // Seedha upload na chale to purane tareeke se (server se hokar) bhej do
     console.warn('Direct upload failed, using server:', err);
     toast('Seedha upload nahi chala, server se bhej raha hoon');
     const formData = new FormData();
@@ -1441,7 +1137,6 @@ msgInput.addEventListener('keypress', (e) => {
 document.getElementById('media-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-
   try {
     const result = await uploadFile(file, false);
     sendOrQueue(false, 'media-message', { url: result.url, type: result.type, replyTo: replyingTo });
@@ -1453,21 +1148,10 @@ document.getElementById('media-input').addEventListener('change', async (e) => {
 });
 
 /* ---------- Incoming messages (normal chat) ---------- */
-socket.on('chat-message', ({ id, name, message, replyTo, fromSecret }) => {
+socket.on('chat-message', ({ id, name, message, replyTo }) => {
   typingUsers.delete(name);
   updateTypingText();
   addTextMessage(id, name, message, name === myName, replyTo);
-
-  // Secret chat se aaye hue messages ko aakhri bubble par chhota nishan
-  if (fromSecret) {
-    const last = messagesBox.lastElementChild;
-    if (last && last.classList.contains('msg')) {
-      const tag = document.createElement('div');
-      tag.className = 'time';
-      tag.innerText = '\uD83D\uDD12 secret chat se';
-      last.insertBefore(tag, last.firstChild);
-    }
-  }
 });
 
 socket.on('media-message', ({ id, name, url, type, replyTo }) => {
@@ -1496,7 +1180,7 @@ function addMediaMessage(id, name, url, type, mine, replyTo) {
   scrollDown();
 }
 
-/* ---------- Video ka pehla frame (jab dibba screen par aaye tabhi) ---------- */
+/* Video ka pehla frame: jab dibba screen par aaye tabhi load */
 const lazyVideos = ('IntersectionObserver' in window)
   ? new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -1515,7 +1199,6 @@ function loadVideoSrc(v) {
   v.src = v.dataset.src + '#t=0.1';
 }
 
-/* Photo ka dibba: tap karne par asli photo load hoti hai */
 function makeImageBox(url) {
   const box = document.createElement('div');
   box.className = 'media-box';
@@ -1539,7 +1222,6 @@ function makeImageBox(url) {
   return box;
 }
 
-/* Video ka dibba: pehla frame + tikona play button, tap karne par wahin chalne lagti hai */
 function makeVideoBox(url) {
   const box = document.createElement('div');
   box.className = 'media-box';
@@ -1575,11 +1257,13 @@ function makeVideoBox(url) {
   return box;
 }
 
-/* Dono chats ke liye common message banane wale functions */
+/* Text message: normal aur secret dono chat ke liye */
 function buildTextItem(id, name, text, mine, replyTo, ts, edited) {
   const wrap = document.createElement('div');
-  wrap.className = 'msg' + (mine ? ' mine' : '');
+  wrap.className = 'msg is-text' + (mine ? ' mine' : '');
   wrap.setAttribute('data-id', id);
+  wrap.dataset.name = name;
+  wrap.dataset.text = text;
   wrap._reply = { id, name, preview: text.length > 50 ? text.slice(0, 50) + '...' : text };
   wrap.innerHTML =
     '<div class="sender">' + (mine ? '' : escapeHtml(name)) + '</div>' +
@@ -1589,7 +1273,6 @@ function buildTextItem(id, name, text, mine, replyTo, ts, edited) {
     (edited ? '<span class="edited-tag">(edited)</span>' : '') +
     '</div>';
 
-  // Sirf apne text message par hold-to-edit chalega
   if (mine) wrap._editable = true;
   return wrap;
 }
@@ -1616,7 +1299,6 @@ function buildMediaItem(id, name, url, type, mine, replyTo, ts) {
   return wrap;
 }
 
-/* ---------- Hold karne par message edit hone aata hai ---------- */
 let editHoldTimer = null;
 let editingWrap = null;
 
@@ -1656,7 +1338,6 @@ function cancelEdit() {
   editingWrap = null;
 }
 
-// Edit mode mein send dabane par naya text save hota hai
 function trySubmitEdit(input) {
   if (!editingWrap) return false;
   const wrap = editingWrap;
@@ -1675,7 +1356,6 @@ function trySubmitEdit(input) {
   return true;
 }
 
-/* ---------- Message edit (normal aur secret dono chat) ---------- */
 function applyEdit(container, id, newText) {
   const el = container.querySelector('[data-id="' + id + '"]');
   if (!el) return;
@@ -1704,13 +1384,12 @@ const heartBtn = document.getElementById('heart-btn');
 const modal = document.getElementById('modal');
 const modalPass = document.getElementById('modal-pass');
 const modalPass2 = document.getElementById('modal-pass2');
-let modalMode = null; // 'make' ya 'unlock'
+let modalMode = null;
 
 socket.on('room-info', ({ permanent }) => {
-  permBtn.style.display = permanent ? 'none' : 'inline-block';
-  heartBtn.style.display = permanent ? 'inline-block' : 'none';
+  permBtn.style.display = permanent ? 'none' : 'inline-flex';
+  heartBtn.style.display = permanent ? 'inline-flex' : 'none';
   if (permanent && modalMode === 'make' && modal.style.display === 'flex') closeModal();
-  // Dobara judne ke baad ruke hue normal messages bhej do
   if (awaitingRejoin) flushPending();
 });
 
@@ -1767,7 +1446,6 @@ document.getElementById('modal-cancel').addEventListener('click', closeModal);
 socket.on('permanent-error', (text) => setModalError(text));
 socket.on('history-error', (text) => { triedPass = ''; setModalError(text); });
 
-// Dil wale emoji ko hold karne par password box khulega
 let holdTimer = null;
 heartBtn.addEventListener('pointerdown', () => {
   clearTimeout(holdTimer);
@@ -1783,13 +1461,11 @@ heartBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- Secret chat ---------- */
 
-// Sahi password par server aakhri 100 secret messages bhejta hai
 socket.on('history', (items) => {
   closeModal();
   if (triedPass) { secretPass = triedPass; triedPass = ''; }
 
   const wasOpen = secretIsOpen();
-  // Agar edit chal raha tha to dobara list banne se pehle band kar do
   if (wasOpen && editingWrap && historyList.contains(editingWrap)) {
     cancelEdit();
     secretMsgInput.value = '';
@@ -1809,7 +1485,6 @@ socket.on('history', (items) => {
   } else {
     items.forEach(addSecretItem);
   }
-  // Jo secret messages ruke hue the wo ghadi ke saath neeche dikhte rahein
   pendingSecret.forEach((p) => {
     const empty = document.getElementById('hist-empty');
     if (empty) empty.remove();
@@ -1821,12 +1496,8 @@ socket.on('history', (items) => {
   if (!wasOpen) secretMsgInput.focus();
 
   if (awaitingSecret) flushSecretPending();
-
-  // Network ke baad dobara judne par agar notes khule the to unhe taaza kar do
-  if (notesIsOpen()) socket.emit('get-notes');
 });
 
-// Upar scroll karte hi aur purane messages mangwao
 function showHistLoader() {
   if (document.getElementById('hist-loader')) return;
   const d = document.createElement('div');
@@ -1861,7 +1532,6 @@ socket.on('history-more', (items) => {
   if (!items.length) return;
   historyOldestTs = items[0].ts;
 
-  // Purane messages upar jodo, par jahan padh rahe the wahin tike raho
   const prevHeight = historyList.scrollHeight;
   const prevTop = historyList.scrollTop;
   const frag = document.createDocumentFragment();
@@ -1875,7 +1545,6 @@ socket.on('history-more-error', () => {
   removeHistLoader();
 });
 
-// Naya secret message (sirf unlock kiye hue logon ko aata hai)
 socket.on('secret-message', (m) => {
   if (!secretIsOpen()) return;
   secretTypingUsers.delete(m.name);
@@ -1884,9 +1553,29 @@ socket.on('secret-message', (m) => {
   historyList.scrollTop = historyList.scrollHeight;
 });
 
-// Secret message edit hone par
 socket.on('secret-message-edited', ({ id, newText }) => {
   applyEdit(historyList, id, newText);
+});
+
+/* Sirf ek minute dikhne wali suchna (kahin save nahi hoti) */
+function addNotice(container, text) {
+  const d = document.createElement('div');
+  d.className = 'system-msg notice';
+  d.innerText = text;
+  container.appendChild(d);
+  container.scrollTop = container.scrollHeight;
+  setTimeout(() => d.remove(), 60000);
+}
+
+socket.on('secret-notice', ({ text }) => {
+  if (secretIsOpen()) addNotice(historyList, text);
+});
+
+/* Kisi ne apni media delete ki */
+socket.on('secret-media-deleted', ({ id }) => {
+  historyList.querySelectorAll('[data-id="' + id + '"]').forEach((el) => el.remove());
+  mediaGrid.querySelectorAll('[data-id="' + id + '"]').forEach((el) => el.remove());
+  if (selected.has(id)) { selected.delete(id); updateSelBar(); }
 });
 
 function buildSecretEl(m) {
@@ -1936,7 +1625,6 @@ secretMsgInput.addEventListener('keypress', (e) => {
 document.getElementById('secret-media-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-
   try {
     const result = await uploadFile(file, true);
     sendOrQueue(true, 'secret-media-message', { url: result.url, type: result.type, replyTo: secretReplyingTo });
@@ -1947,26 +1635,53 @@ document.getElementById('secret-media-input').addEventListener('change', async (
   e.target.value = '';
 });
 
-function closeHistory(alreadyTold) {
-  // Cross dabane par server ko batao taaki baaki secret wale ko notice mile
-  if (alreadyTold !== true && socket.connected) socket.emit('leave-secret');
-  const sb = document.getElementById('secret-sys-box');
-  if (sb) sb.innerHTML = '';
+/* Secret chat se bahar: cross ho ya "normal chat" bataun, dono mein ye hota hai */
+function goNormal(withCopy) {
+  if (!secretIsOpen()) return;
+  if (withCopy) copyVisibleSecretToNormal();
+  socket.emit('secret-left');
+  closeHistory();
+}
+
+/* Jo text messages secret screen par abhi dikh rahe hain, unhe sirf is user ki normal chat mein copy karo.
+   Server ko kuch nahi jaata, na save hota hai. */
+function copyVisibleSecretToNormal() {
+  const box = historyList.getBoundingClientRect();
+  const visible = Array.from(historyList.querySelectorAll('.msg.is-text')).filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > box.top && r.top < box.bottom;
+  });
+  const last = visible.slice(-5);
+  if (!last.length) return;
+
+  const div = document.createElement('div');
+  div.className = 'system-msg';
+  div.innerText = 'Secret chat se aakhri messages';
+  messagesBox.appendChild(div);
+
+  last.forEach((src) => {
+    const name = src.dataset.name;
+    const text = src.dataset.text;
+    const el = buildTextItem('local-' + (++pendingCounter), name, text, name === myName, null, null, false);
+    el._editable = false;
+    el._reply = null;
+    el.classList.add('local');
+    messagesBox.appendChild(el);
+  });
+  scrollDown();
+}
+
+function closeHistory() {
   stopSecretTyping();
   cancelEdit();
   secretMsgInput.value = '';
   closeMedia();
-  closeNotes();
-  closeAdmin();
-  notesBadge = 0;
-  updateNotesDot();
   historyPanel.style.display = 'none';
   historyList.innerHTML = '';
   historyHasMore = false;
   historyLoadingMore = false;
   historyOldestTs = null;
   cancelSecretReply();
-  // Khud bahar aaye to ruke hue secret messages aur password dono hat jayein
   pendingSecret.length = 0;
   secretPass = '';
   triedPass = '';
@@ -1980,6 +1695,9 @@ const mediaPanel = document.getElementById('media-panel');
 const mediaGrid = document.getElementById('media-grid');
 let mediaOldestTs = null;
 
+const selected = new Set();
+let selectMode = false;
+
 function gridNote(text) {
   const d = document.createElement('div');
   d.className = 'grid-note';
@@ -1990,16 +1708,78 @@ function gridNote(text) {
 function openMedia() {
   mediaGrid.innerHTML = '';
   mediaOldestTs = null;
+  setSelectMode(false);
   mediaGrid.appendChild(gridNote('Loading...'));
   mediaPanel.style.display = 'flex';
   socket.emit('get-media', {});
 }
 
 function closeMedia() {
-  exitMediaSelect();
   mediaPanel.style.display = 'none';
   mediaGrid.innerHTML = '';
   mediaOldestTs = null;
+  setSelectMode(false);
+}
+
+function setSelectMode(on) {
+  selectMode = on;
+  if (!on) {
+    selected.clear();
+    mediaGrid.querySelectorAll('.media-item.sel').forEach((c) => c.classList.remove('sel'));
+  }
+  document.getElementById('media-bar').classList.toggle('on', on);
+  updateSelBar();
+}
+
+function updateSelBar() {
+  document.getElementById('media-sel-count').innerText = selected.size + ' chune';
+  if (selected.size === 0 && selectMode) setSelectMode(false);
+}
+
+function toggleSelect(cell) {
+  const id = cell.getAttribute('data-id');
+  if (!id) return;
+  if (selected.has(id)) {
+    selected.delete(id);
+    cell.classList.remove('sel');
+  } else {
+    selected.add(id);
+    cell.classList.add('sel');
+  }
+  updateSelBar();
+}
+
+function clearSelection() {
+  setSelectMode(false);
+}
+
+function deleteSelectedMedia() {
+  if (!selected.size) return;
+  if (!confirm('Chuni hui media delete karein? Ye sabke liye hat jayegi.')) return;
+  selected.forEach((id) => socket.emit('delete-secret-media', { id }));
+  setSelectMode(false);
+}
+
+/* Apni media ko dabakar rakhne par chunne ka mode: sirf bhejne wale ki media chuni ja sakti hai */
+function attachMediaGesture(cell, link, m) {
+  if (m.name !== myName) return;
+  let t = null;
+  let fired = false;
+  cell.addEventListener('pointerdown', () => {
+    fired = false;
+    t = setTimeout(() => {
+      fired = true;
+      if (!selectMode) setSelectMode(true);
+      toggleSelect(cell);
+    }, 500);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => {
+    cell.addEventListener(ev, () => clearTimeout(t));
+  });
+  link.addEventListener('click', (e) => {
+    if (fired) { e.preventDefault(); fired = false; return; }
+    if (selectMode) { e.preventDefault(); toggleSelect(cell); }
+  });
 }
 
 socket.on('media-list', (res) => {
@@ -2007,7 +1787,6 @@ socket.on('media-list', (res) => {
   const items = (res && res.items) || [];
   const append = !!(res && res.append);
 
-  // "Loading..." ya "Aur dikhao" wali purani line hata do
   mediaGrid.querySelectorAll('.grid-note').forEach((n) => n.remove());
   if (!append) mediaGrid.innerHTML = '';
 
@@ -2020,13 +1799,11 @@ socket.on('media-list', (res) => {
     if (!m.url) return;
     const cell = document.createElement('div');
     cell.className = 'media-item';
-    cell.dataset.id = m.id || '';
-    attachMediaSelect(cell, m.id);
+    cell.setAttribute('data-id', m.id);
     const link = document.createElement('a');
     link.href = m.url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.draggable = false;
     let thumb;
     if (m.type && m.type.startsWith('video/')) {
       thumb = document.createElement('video');
@@ -2047,6 +1824,7 @@ socket.on('media-list', (res) => {
     cap.innerText = (m.name || '') + ' \u2022 ' + (m.ts ? new Date(m.ts).toLocaleDateString() : '');
     cell.appendChild(link);
     cell.appendChild(cap);
+    attachMediaGesture(cell, link, m);
     mediaGrid.appendChild(cell);
   });
 
@@ -2066,577 +1844,6 @@ socket.on('media-list', (res) => {
   }
 });
 
-/* ---------- Notes + points (secret chat) ---------- */
-const notesPanel = document.getElementById('notes-panel');
-const notesDot = document.getElementById('notes-dot');
-const notesBody = document.getElementById('notes-body');
-const pointsRow = document.getElementById('points-row');
-const pendingList = document.getElementById('pending-list');
-const notesList = document.getElementById('notes-list');
-const noteInput = document.getElementById('note-input');
-const reasonPanel = document.getElementById('reason-panel');
-const reasonInput = document.getElementById('reason-input');
-const reasonError = document.getElementById('reason-error');
-const phistPanel = document.getElementById('phist-panel');
-const phistList = document.getElementById('phist-list');
-
-let notesBadge = 0;      // mere approval ke liye kitni requests ruki hain (laal nishan)
-let notesData = null;    // notes khule hon tab: { notes, points, pending }
-let reasonTarget = null; // { target, delta }
-let phistTarget = null;  // jis user ki history khuli hai
-
-function notesIsOpen() { return notesPanel.style.display === 'flex'; }
-function phistIsOpen() { return phistPanel.style.display === 'flex'; }
-
-function updateNotesDot() {
-  notesDot.style.display = notesBadge > 0 ? 'block' : 'none';
-}
-
-function smallNote(text) {
-  const d = document.createElement('div');
-  d.className = 'small-note';
-  d.innerText = text;
-  return d;
-}
-
-function signText(delta) {
-  return delta > 0 ? '+1' : '\u22121';
-}
-
-function statusText(r) {
-  if (r.status === 'approved') return '\u2705 Approved by ' + (r.resolvedBy || '');
-  if (r.status === 'denied') return '\u274C Denied by ' + (r.resolvedBy || '');
-  return '\u23F3 Pending';
-}
-
-function openNotes() {
-  notesData = null;
-  pointsRow.innerHTML = '';
-  pendingList.innerHTML = '';
-  notesList.innerHTML = '';
-  pointsRow.appendChild(smallNote('Loading...'));
-  notesPanel.style.display = 'flex';
-  notesBody.scrollTop = 0;
-  socket.emit('get-notes');
-}
-
-function closeNotes() {
-  notesPanel.style.display = 'none';
-  closeReason();
-  closePointHistory();
-  closeHold();
-  notesData = null;
-  noteInput.value = '';
-  pointsRow.innerHTML = '';
-  pendingList.innerHTML = '';
-  notesList.innerHTML = '';
-}
-
-socket.on('notes-badge', ({ count }) => {
-  notesBadge = count || 0;
-  updateNotesDot();
-});
-
-socket.on('notes-data', (d) => {
-  if (!notesIsOpen()) return;
-  notesData = {
-    notes: (d && d.notes) || [],
-    points: (d && d.points) || [],
-    pending: (d && d.pending) || []
-  };
-  notesBadge = notesData.pending.filter((r) => r.from !== myName).length;
-  updateNotesDot();
-  renderPoints();
-  renderPending();
-  renderNotes();
-});
-
-socket.on('notes-error', (text) => {
-  toast(text || 'Kuch gadbad hui, dobara try karo');
-  if (notesIsOpen() && !notesData) {
-    pointsRow.innerHTML = '';
-    pointsRow.appendChild(smallNote(text || 'Load nahi hua'));
-  }
-});
-
-/* Points ke dibbe (har user ka ek) */
-function renderPoints() {
-  pointsRow.innerHTML = '';
-  const pts = notesData ? notesData.points : [];
-  if (!pts.length) {
-    pointsRow.appendChild(smallNote('Abhi koi user nahi'));
-    return;
-  }
-  pts.forEach((p) => {
-    const box = document.createElement('div');
-    box.className = 'pbox';
-
-    const nm = document.createElement('div');
-    nm.className = 'pname';
-    nm.innerText = p.name + (p.name === myName ? ' (you)' : '');
-
-    const val = document.createElement('div');
-    val.className = 'pval';
-    val.innerText = p.points;
-
-    const act = document.createElement('div');
-    act.className = 'pact';
-
-    const minus = document.createElement('button');
-    minus.innerText = '\u2212';
-    minus.title = '-1 point';
-    minus.onclick = () => askPoint(p.name, -1);
-
-    const plus = document.createElement('button');
-    plus.innerText = '+';
-    plus.title = '+1 point';
-    plus.onclick = () => askPoint(p.name, 1);
-
-    const hist = document.createElement('button');
-    hist.className = 'hist';
-    hist.title = 'History';
-    hist.innerHTML = '<svg class="ic"><use href="#i-history"/></svg>';
-    hist.onclick = () => openPointHistory(p.name);
-
-    act.appendChild(minus);
-    act.appendChild(plus);
-    act.appendChild(hist);
-    box.appendChild(nm);
-    box.appendChild(val);
-    box.appendChild(act);
-    attachPointHold(box, p.name);
-    pointsRow.appendChild(box);
-  });
-}
-
-/* Approval ke liye ruki requests */
-function renderPending() {
-  pendingList.innerHTML = '';
-  const list = notesData ? notesData.pending : [];
-  if (!list.length) {
-    pendingList.appendChild(smallNote('Koi request ruki nahi hai'));
-    return;
-  }
-  list.forEach((r) => pendingList.appendChild(buildRequestCard(r)));
-}
-
-function buildRequestCard(r) {
-  const card = document.createElement('div');
-  card.className = 'req-card';
-
-  const top = document.createElement('div');
-  top.className = 'req-top';
-  top.innerText = r.from + ' \u2192 ' + r.target + ': ' + signText(r.delta) + ' point';
-
-  const why = document.createElement('div');
-  why.className = 'req-why';
-  why.innerText = 'Reason: ' + r.reason;
-
-  card.appendChild(top);
-  card.appendChild(why);
-
-  if (r.from !== myName) {
-    const row = document.createElement('div');
-    row.className = 'req-actions';
-    const ok = document.createElement('button');
-    ok.className = 'ok';
-    ok.innerText = 'Approve';
-    const no = document.createElement('button');
-    no.className = 'no';
-    no.innerText = 'Deny';
-    const respond = (approve) => {
-      if (!socket.connected) return toast('Network nahi hai');
-      ok.disabled = true;
-      no.disabled = true;
-      socket.emit('point-respond', { id: r.id, approve: approve });
-    };
-    ok.onclick = () => respond(true);
-    no.onclick = () => respond(false);
-    row.appendChild(ok);
-    row.appendChild(no);
-    card.appendChild(row);
-  } else {
-    const wait = document.createElement('div');
-    wait.className = 'req-wait';
-    wait.innerText = '\u23F3 Dusre ke approval ka wait';
-    card.appendChild(wait);
-  }
-  return card;
-}
-
-/* Notes */
-function renderNotes() {
-  notesList.innerHTML = '';
-  const list = notesData ? notesData.notes : [];
-  if (!list.length) {
-    notesList.appendChild(smallNote('Abhi koi note nahi hai'));
-    return;
-  }
-  list.forEach((n) => notesList.appendChild(buildNoteItem(n)));
-}
-
-function buildNoteItem(n) {
-  const el = document.createElement('div');
-  el.className = 'note-item';
-  el.innerHTML =
-    '<div class="note-meta">' + escapeHtml(n.name || '') + ' \u2022 ' +
-    escapeHtml(new Date(n.ts).toLocaleString()) + '</div>' +
-    '<div class="note-text">' + linkify(n.text || '') + '</div>';
-  return el;
-}
-
-function sendNote() {
-  const text = noteInput.value.trim();
-  if (!text) return;
-  if (!socket.connected) return toast('Network nahi hai');
-  socket.emit('add-note', { text: text });
-  noteInput.value = '';
-}
-
-noteInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') sendNote();
-});
-
-socket.on('note-added', (n) => {
-  if (!notesIsOpen() || !notesData) return;
-  notesData.notes.unshift(n);
-  const empty = notesList.querySelector('.small-note');
-  if (empty) empty.remove();
-  notesList.insertBefore(buildNoteItem(n), notesList.firstChild);
-});
-
-/* Point badhane / ghatane se pehle reason poochna */
-function askPoint(target, delta) {
-  if (!socket.connected) return toast('Network nahi hai');
-  reasonTarget = { target: target, delta: delta };
-  document.getElementById('reason-title').innerText = signText(delta) + ' point: ' + target;
-  reasonInput.value = '';
-  reasonError.innerText = '';
-  reasonPanel.style.display = 'flex';
-  reasonInput.focus();
-}
-
-function closeReason() {
-  reasonPanel.style.display = 'none';
-  reasonTarget = null;
-  reasonInput.value = '';
-  reasonError.innerText = '';
-}
-
-function submitReason() {
-  if (!reasonTarget) return;
-  const reason = reasonInput.value.trim();
-  if (!reason) {
-    reasonError.innerText = 'Reason likhna zaroori hai';
-    return;
-  }
-  if (!socket.connected) {
-    reasonError.innerText = 'Network nahi hai';
-    return;
-  }
-  socket.emit('point-request', {
-    target: reasonTarget.target,
-    delta: reasonTarget.delta,
-    reason: reason
-  });
-  closeReason();
-  toast('Request bhej di, approval ka wait');
-}
-
-document.getElementById('reason-ok').addEventListener('click', submitReason);
-document.getElementById('reason-cancel').addEventListener('click', closeReason);
-reasonInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') submitReason();
-});
-
-/* Kisi ne nayi request bheji (ya maine khud bheji) */
-socket.on('point-request-new', (r) => {
-  if (r.from !== myName) {
-    notesBadge++;
-    updateNotesDot();
-    if (secretIsOpen() && !notesIsOpen()) toast(r.from + ' ne ek point request bheji');
-  }
-  if (notesIsOpen() && notesData) {
-    notesData.pending.push(r);
-    renderPending();
-  }
-  if (phistIsOpen() && phistTarget === r.target) socket.emit('get-point-history', { target: phistTarget });
-});
-
-/* Request par approve ya deny ho gaya */
-socket.on('point-request-resolved', ({ req, points }) => {
-  if (req.from !== myName) notesBadge = Math.max(0, notesBadge - 1);
-  updateNotesDot();
-  if (req.from === myName) {
-    toast(req.resolvedBy + (req.status === 'approved' ? ' ne approve kiya \u2705' : ' ne deny kiya \u274C'));
-  }
-  if (notesIsOpen() && notesData) {
-    notesData.pending = notesData.pending.filter((x) => x.id !== req.id);
-    if (req.status === 'approved') {
-      const p = notesData.points.find((x) => x.name === req.target);
-      if (p) p.points = points;
-    }
-    renderPoints();
-    renderPending();
-  }
-  if (phistIsOpen() && phistTarget === req.target) socket.emit('get-point-history', { target: phistTarget });
-});
-
-/* Naya user secret chat mein aaya to uska dibba bhi aa jaye */
-socket.on('point-user', ({ name, points }) => {
-  if (!notesIsOpen() || !notesData) return;
-  if (notesData.points.some((p) => p.name === name)) return;
-  notesData.points.push({ name: name, points: points || 0 });
-  notesData.points.sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  renderPoints();
-});
-
-/* Ek user ke points ki history */
-function openPointHistory(target) {
-  phistTarget = target;
-  document.getElementById('phist-title').innerText = target + ' ki history';
-  phistList.innerHTML = '';
-  phistList.appendChild(smallNote('Loading...'));
-  phistPanel.style.display = 'flex';
-  socket.emit('get-point-history', { target: target });
-}
-
-function closePointHistory() {
-  phistPanel.style.display = 'none';
-  phistTarget = null;
-  phistList.innerHTML = '';
-}
-
-socket.on('point-history', ({ target, items }) => {
-  if (!phistIsOpen() || phistTarget !== target) return;
-  phistList.innerHTML = '';
-  if (!items || !items.length) {
-    phistList.appendChild(smallNote('Abhi koi history nahi hai'));
-    return;
-  }
-  items.forEach((r) => phistList.appendChild(buildHistoryItem(r)));
-});
-
-function buildHistoryItem(r) {
-  const el = document.createElement('div');
-  el.className = 'hist-item';
-
-  const top = document.createElement('div');
-  const sign = document.createElement('span');
-  sign.className = 'hist-sign ' + (r.delta > 0 ? 'plus' : 'minus');
-  sign.innerText = signText(r.delta);
-  const st = document.createElement('span');
-  st.className = 'hist-status';
-  st.innerText = statusText(r);
-  top.appendChild(sign);
-  top.appendChild(st);
-
-  const why = document.createElement('div');
-  why.innerText = r.reason;
-
-  const meta = document.createElement('div');
-  meta.className = 'hist-meta';
-  meta.innerText = 'Request: ' + r.from + ' \u2022 ' + new Date(r.ts).toLocaleString();
-
-  el.appendChild(top);
-  el.appendChild(why);
-  el.appendChild(meta);
-  return el;
-}
-
-/* ---------- Delete (sirf admin password ke saath) ---------- */
-const adminPanel = document.getElementById('admin-panel');
-const adminPass = document.getElementById('admin-pass');
-const adminError = document.getElementById('admin-error');
-const holdPanel = document.getElementById('hold-panel');
-let adminAction = null; // { type: 'media', ids } ya { type: 'point', name }
-let holdTarget = null;
-
-function adminIsOpen() { return adminPanel.style.display === 'flex'; }
-
-function askAdminDelete(action) {
-  if (!socket.connected) return toast('Network nahi hai');
-  adminAction = action;
-  document.getElementById('admin-what').innerText = action.type === 'media'
-    ? 'Delete ' + action.ids.length + ' media'
-    : 'Delete ' + action.name + ' ka points box';
-  adminPass.value = '';
-  adminError.innerText = '';
-  adminPanel.style.display = 'flex';
-  adminPass.focus();
-}
-
-function closeAdmin() {
-  adminPanel.style.display = 'none';
-  adminAction = null;
-  adminPass.value = '';
-  adminError.innerText = '';
-}
-
-function submitAdmin() {
-  if (!adminAction) return;
-  const password = adminPass.value;
-  if (!password) {
-    adminError.innerText = 'Enter admin password to delete';
-    return;
-  }
-  if (!socket.connected) {
-    adminError.innerText = 'Network nahi hai';
-    return;
-  }
-  if (adminAction.type === 'media') {
-    socket.emit('delete-media', { ids: adminAction.ids, password: password });
-  } else {
-    socket.emit('delete-point-user', { name: adminAction.name, password: password });
-  }
-}
-
-document.getElementById('admin-ok').addEventListener('click', submitAdmin);
-document.getElementById('admin-cancel').addEventListener('click', closeAdmin);
-adminPass.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') submitAdmin();
-});
-
-socket.on('admin-error', (text) => {
-  if (adminIsOpen()) adminError.innerText = text;
-  else toast(text);
-});
-
-socket.on('admin-ok', () => {
-  const a = adminAction;
-  closeAdmin();
-  if (a && a.type === 'media') exitMediaSelect();
-  toast('Delete ho gaya');
-});
-
-/* Media: hold karke select, phir click se aur select, upar Delete button */
-let mediaSelectMode = false;
-const mediaSelected = new Set();
-let mediaHoldFired = 0;
-
-function updateMediaHead() {
-  document.getElementById('media-title').innerText = mediaSelectMode
-    ? mediaSelected.size + ' selected'
-    : 'Secret media';
-  document.getElementById('media-del-btn').style.display = mediaSelectMode ? 'flex' : 'none';
-}
-
-function toggleMediaSelect(cell, id) {
-  if (!id) return;
-  if (mediaSelected.has(id)) {
-    mediaSelected.delete(id);
-    cell.classList.remove('sel');
-  } else {
-    mediaSelected.add(id);
-    cell.classList.add('sel');
-  }
-  updateMediaHead();
-}
-
-function exitMediaSelect() {
-  mediaSelectMode = false;
-  mediaSelected.clear();
-  mediaGrid.querySelectorAll('.media-item.sel').forEach((c) => c.classList.remove('sel'));
-  updateMediaHead();
-}
-
-function mediaHeadClose() {
-  if (mediaSelectMode) exitMediaSelect();
-  else closeMedia();
-}
-
-function deleteSelectedMedia() {
-  if (!mediaSelected.size) return;
-  askAdminDelete({ type: 'media', ids: Array.from(mediaSelected) });
-}
-
-function attachMediaSelect(cell, id) {
-  let timer = null;
-  cell.addEventListener('pointerdown', () => {
-    clearTimeout(timer);
-    if (mediaSelectMode) return;
-    timer = setTimeout(() => {
-      timer = null;
-      mediaHoldFired = Date.now();
-      mediaSelectMode = true;
-      toggleMediaSelect(cell, id);
-    }, 500);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => {
-    cell.addEventListener(ev, () => { clearTimeout(timer); timer = null; });
-  });
-  cell.addEventListener('click', (e) => {
-    // Hold se abhi select mode shuru hua hai to media khulni nahi chahiye
-    if (Date.now() - mediaHoldFired < 700) { e.preventDefault(); return; }
-    if (mediaSelectMode) {
-      e.preventDefault();
-      toggleMediaSelect(cell, id);
-    }
-  });
-  cell.addEventListener('contextmenu', (e) => e.preventDefault());
-}
-
-// Media delete ho gayi: grid aur secret chat dono se hata do
-socket.on('media-deleted', ({ ids }) => {
-  (ids || []).forEach((id) => {
-    mediaSelected.delete(id);
-    const cell = mediaGrid.querySelector('.media-item[data-id="' + id + '"]');
-    if (cell) cell.remove();
-    const msgEl = historyList.querySelector('[data-id="' + id + '"]');
-    if (msgEl) msgEl.remove();
-  });
-  updateMediaHead();
-  if (mediaPanel.style.display === 'flex' && !mediaGrid.querySelector('.media-item') && !mediaGrid.querySelector('.grid-note')) {
-    mediaGrid.appendChild(gridNote('Abhi koi media nahi hai'));
-  }
-});
-
-/* Points ka dibba: hold karne par Delete ka option */
-function attachPointHold(box, name) {
-  let timer = null;
-  box.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => { timer = null; openHold(name); }, 600);
-  });
-  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => {
-    box.addEventListener(ev, () => { clearTimeout(timer); timer = null; });
-  });
-  box.addEventListener('contextmenu', (e) => e.preventDefault());
-}
-
-function openHold(name) {
-  holdTarget = name;
-  document.getElementById('hold-title').innerText = name;
-  holdPanel.style.display = 'flex';
-}
-
-function closeHold() {
-  holdPanel.style.display = 'none';
-  holdTarget = null;
-}
-
-document.getElementById('hold-cancel').addEventListener('click', closeHold);
-document.getElementById('hold-delete').addEventListener('click', () => {
-  const name = holdTarget;
-  closeHold();
-  if (name) askAdminDelete({ type: 'point', name: name });
-});
-
-// Kisi ka points box delete ho gaya
-socket.on('point-user-deleted', ({ name }) => {
-  if (phistIsOpen() && phistTarget === name) closePointHistory();
-  if (reasonTarget && reasonTarget.target === name) closeReason();
-  if (notesIsOpen() && notesData) {
-    notesData.points = notesData.points.filter((p) => p.name !== name);
-    notesData.pending = notesData.pending.filter((r) => r.target !== name && r.from !== name);
-    notesBadge = notesData.pending.filter((r) => r.from !== myName).length;
-    updateNotesDot();
-    renderPoints();
-    renderPending();
-  }
-});
-
 /* ---------- Call (audio + video) ---------- */
 const callScreen = document.getElementById('call-screen');
 const remoteVideo = document.getElementById('remote-video');
@@ -2650,7 +1857,7 @@ fetch('/ice-config')
   .then((c) => { if (c && c.iceServers) iceServers = c.iceServers; })
   .catch(() => {});
 
-let callState = 'idle'; // idle | calling | incall
+let callState = 'idle';
 let callPeerId = null;
 let peerName = '';
 let callIsSecret = false;
@@ -2659,12 +1866,12 @@ let pc = null;
 let localStream = null;
 let localVideoTrack = null;
 let videoSender = null;
-let localVideoOn = false;       // meri camera chal rahi hai (preview dikh raha hai)
-let videoSending = false;       // meri video samne wale ko ja rahi hai
-let remoteVideoOn = false;      // samne wale ki video aa rahi hai
+let localVideoOn = false;
+let videoSending = false;
+let remoteVideoOn = false;
 let videoRequestPending = false;
 let videoRequestTimer = null;
-let swapped = false;            // chhoti/badi window badli hui hai ya nahi
+let swapped = false;
 let micOn = true;
 let speakerOn = false;
 let pendingCandidates = [];
@@ -2691,7 +1898,6 @@ function setIcon(btnId, iconId) {
   if (u) u.setAttribute('href', '#' + iconId);
 }
 
-/* Call / video aane par poori screen: laal (kaato) aur hara (uthao) gol button */
 function showIncoming(title, name, isVideo, onOk, onNo) {
   document.getElementById('inc-title').innerText = title;
   document.getElementById('inc-name').innerText = name || '';
@@ -2706,7 +1912,6 @@ function hideIncoming() {
   incomingScreen.style.display = 'none';
 }
 
-/* Ringtone (chhota sa beep) */
 function beep() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -2734,7 +1939,6 @@ function stopRing() {
   if (ringTimer) { clearInterval(ringTimer); ringTimer = null; }
 }
 
-/* Dono video: jab dono chalu ho to ek badi ek chhoti (tap karke badal sakte ho) */
 function setVideoBox(el, on, big) {
   el.classList.toggle('cv-big', big);
   el.classList.toggle('cv-small', !big);
@@ -2793,7 +1997,6 @@ function sendSignal(data) {
   if (callPeerId) socket.emit('call-signal', { to: callPeerId, data });
 }
 
-/* ----- Call shuru karna (secret = true to secret chat wali call) ----- */
 async function startCall(secret) {
   if (callState !== 'idle') return;
   if (!joined || !socket.connected) return toast('Network nahi hai');
@@ -2814,9 +2017,7 @@ async function startCall(secret) {
   }, 45000);
 }
 
-/* ----- Samne wale ki taraf: call aayi ----- */
 socket.on('incoming-call', ({ from, name, secret }) => {
-  // Pehle se call mein hain to apne aap kaat do
   if (callState !== 'idle' || incomingCall) {
     socket.emit('call-response', { to: from, accepted: false });
     return;
@@ -2870,10 +2071,8 @@ function declineIncoming() {
   if (c) socket.emit('call-response', { to: c.from, accepted: false });
 }
 
-/* ----- Caller ko jawab mila ----- */
 socket.on('call-response', async ({ from, accepted, name }) => {
   if (callState !== 'calling') {
-    // Humne pehle hi cut kar diya tha
     if (accepted) socket.emit('call-end');
     return;
   }
@@ -2891,7 +2090,6 @@ socket.on('call-response', async ({ from, accepted, name }) => {
   try {
     makePeer();
     localStream.getAudioTracks().forEach((t) => pc.addTrack(t, localStream));
-    // Video ke liye jagah pehle se bana ke rakhte hain, camera baad mein chalega
     videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
@@ -2903,7 +2101,6 @@ socket.on('call-response', async ({ from, accepted, name }) => {
   }
 });
 
-/* ----- WebRTC connection ----- */
 function makePeer() {
   pc = new RTCPeerConnection({ iceServers });
   pendingCandidates = [];
@@ -2976,7 +2173,6 @@ socket.on('call-signal', async ({ from, data }) => {
         break;
       case 'video-request':
         if (localVideoOn) {
-          // Dono ek saath video chahte the, to seedha mil jao
           videoRequestPending = false;
           clearTimeout(videoRequestTimer);
           sendSignal({ type: 'video-accept' });
@@ -3024,7 +2220,6 @@ socket.on('call-ended', () => {
   if (callState !== 'idle') cleanupCall('Call khatam');
 });
 
-/* ----- Call ke buttons ----- */
 function toggleMute() {
   if (!localStream) return;
   micOn = !micOn;
@@ -3033,7 +2228,7 @@ function toggleMute() {
 }
 
 // Speaker: awaaz kabhi band nahi hoti. Jahan browser allow kare wahan loudspeaker aur kaan
-// wale speaker ke beech badalta hai, warna bata deta hai ki ye phone mein nahi ho sakta.
+// wale speaker ke beech badalta hai, warna bata deta hai.
 async function toggleSpeaker() {
   if (typeof remoteVideo.setSinkId !== 'function') {
     toast('Is phone mein speaker yahan se nahi badalta. iPhone mein Control Center se Speaker chuno');
@@ -3057,7 +2252,6 @@ async function toggleSpeaker() {
   }
 }
 
-/* Video button: camera turant chalu, samne wala uthaye tab meri video usko jati hai */
 async function toggleVideo() {
   if (callState !== 'incall' || !videoSender) return;
   if (localVideoOn) {
@@ -3066,7 +2260,6 @@ async function toggleVideo() {
   }
   if (!(await startCamera())) return;
   if (remoteVideoOn) {
-    // Samne wala pehle se video par hai, puchne ki zaroorat nahi
     await sendCamera();
     return;
   }
@@ -3083,7 +2276,6 @@ async function toggleVideo() {
   }, 20000);
 }
 
-// Camera chalu (HD maangte hain), abhi sirf mujhe dikhta hai
 async function startCamera() {
   try {
     const s = await navigator.mediaDevices.getUserMedia({
@@ -3106,7 +2298,6 @@ async function startCamera() {
   }
 }
 
-// Meri video samne wale ko bhejna shuru
 async function sendCamera() {
   if (!videoSender || !localVideoTrack || videoSending || callState !== 'incall') return;
   try {
@@ -3120,7 +2311,6 @@ async function sendCamera() {
   }
 }
 
-// Camera band
 async function stopCamera() {
   const wasSending = videoSending;
   videoRequestPending = false;
@@ -3137,7 +2327,6 @@ async function stopCamera() {
   updateCallUI();
 }
 
-// Internet ke hisaab se quality: tez ho to 720p HD, slow ho to 480p tak (usse neeche nahi)
 async function tuneVideo() {
   if (!pc || !videoSender || !videoSending) return;
   try {
@@ -3204,7 +2393,6 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-/* Text mein jo bhi link ho use neela clickable link bana deta hai (naye tab mein khulta hai) */
 function linkify(text) {
   const safe = escapeHtml(text);
   return safe.replace(/((https?:\/\/|www\.)[^\s<]+)/gi, (m) => {
