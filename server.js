@@ -17,6 +17,10 @@ const io = socketIo(server);
 const HISTORY_PAGE = 100;
 const MEDIA_PAGE = 60;
 
+// Notes / points
+const POINTS_HISTORY_PAGE = 50;
+const NOTES_LIMIT = 50;
+
 // ---------- Firebase setup ----------
 let db = null;
 if (
@@ -205,6 +209,15 @@ function checkPassword(password, salt, savedHash) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Admin password: Render ke Environment Variable ADMIN_PASSWORD mein rakha hai, code mein nahi
+function adminOk(password) {
+  const real = process.env.ADMIN_PASSWORD;
+  if (!real || typeof password !== 'string') return false;
+  const a = crypto.createHash('sha256').update(password).digest();
+  const b = crypto.createHash('sha256').update(real).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 // Kaun si rooms permanent hain (baar baar database na dekhna pade)
 const permanentRooms = new Map();
 
@@ -289,6 +302,46 @@ function leaveKey(roomCode, name) {
   return roomCode + '|' + name;
 }
 
+// Koi room mein aaya / gaya: chat mein line + upar chhota notification (normal aur secret dono mein dikhta hai)
+function announcePresence(roomCode, name, kind) {
+  io.to(roomCode).emit('system-message', `${name} ${kind === 'join' ? 'joined' : 'left'} the room`);
+  io.to(roomCode).emit('presence', { name, kind });
+}
+
+// ---------- Notes / points helpers ----------
+function pointsUserRef(roomCode, name) {
+  return roomRef(roomCode).collection('pointsUsers').doc(encodeURIComponent(name));
+}
+
+// Jo database mein pehle se dikh chuke hain (baar baar read na ho)
+const pointsKnown = new Set();
+
+// Secret room mein jo bhi aata hai uska points box ban jata hai.
+// Delete kiya hua user dobara kabhi nahi banta (uska nishan database mein rehta hai).
+async function registerPointsUser(roomCode, name) {
+  if (!db || typeof name !== 'string' || !name || name.length > 100) return;
+  const key = leaveKey(roomCode, name);
+  if (pointsKnown.has(key)) return;
+  try {
+    const ref = pointsUserRef(roomCode, name);
+    const snap = await ref.get();
+    if (!snap.exists) await ref.set({ name, points: 0 });
+    pointsKnown.add(key);
+  } catch (err) {
+    console.error('Points user save failed:', err.message);
+  }
+}
+
+async function deleteCollection(colRef) {
+  while (true) {
+    const snap = await colRef.limit(400).get();
+    if (snap.empty) return;
+    const batch = db.batch();
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    await batch.commit();
+  }
+}
+
 // ---------- Call helpers ----------
 function callTarget(socket, targetId) {
   if (typeof targetId !== 'string') return null;
@@ -328,6 +381,8 @@ io.on('connection', (socket) => {
   socket.data.unlocked = false;
   socket.data.callPeer = null;
   socket.data.callSecret = false;
+  socket.data.adminFails = 0;
+  socket.data.adminLockUntil = 0;
 
   socket.on('join-room', async ({ name, roomCode, rejoin }) => {
     socket.join(roomCode);
@@ -341,10 +396,10 @@ io.on('connection', (socket) => {
     if (timer) {
       clearTimeout(timer);
       leaveTimers.delete(key);
-      if (!rejoin) io.to(roomCode).emit('system-message', `${name} left the room`);
+      if (!rejoin) announcePresence(roomCode, name, 'leave');
     }
     if (leftAnnounced.delete(key)) announce = true;
-    if (announce) io.to(roomCode).emit('system-message', `${name} joined the room`);
+    if (announce) announcePresence(roomCode, name, 'join');
 
     broadcastRoster(roomCode);
 
@@ -409,6 +464,9 @@ io.on('connection', (socket) => {
 
       socket.data.failedAttempts = 0;
       socket.data.unlocked = true;
+
+      // Notes ke liye is user ka points box (pehli baar ho to)
+      await registerPointsUser(roomCode, socket.data.name);
 
       const msgs = await roomRef(roomCode)
         .collection('secretMessages')
@@ -484,6 +542,238 @@ io.on('connection', (socket) => {
     if (!roomCode || !unlocked) return;
     socket.data.unlocked = false;
     emitToUnlocked(roomCode, 'secret-notice', { text: name + ' नॉर्मल चैट में चला गया' }, socket);
+  });
+
+  // ---------- Notes: points + shared notes (sirf secret chat mein, sab Firebase mein) ----------
+
+  // Points boxes + abhi pending / denied requests
+  socket.on('points-get', async () => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db) return;
+    try {
+      const usersSnap = await roomRef(roomCode).collection('pointsUsers').get();
+      const users = usersSnap.docs
+        .map((d) => d.data())
+        .filter((u) => u.deleted !== true)
+        .map((u) => ({ name: u.name, points: u.points || 0 }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const reqSnap = await roomRef(roomCode)
+        .collection('pointRequests')
+        .where('status', 'in', ['pending', 'denied'])
+        .get();
+      const requests = reqSnap.docs
+        .map((d) => d.data())
+        .filter((r) => r.status === 'pending' || r.by === name)
+        .sort((a, b) => a.ts - b.ts)
+        .slice(-50);
+
+      socket.emit('points-data', { users, requests });
+    } catch (err) {
+      console.error('Points load failed:', err.message);
+      socket.emit('points-error', 'Points load nahi ho paye');
+    }
+  });
+
+  // Point badhane / ghatane ki request (reason ke saath), baaki logon ko jaati hai
+  socket.on('points-request', async ({ target, delta, reason } = {}) => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db) return;
+    if (typeof target !== 'string' || (delta !== 1 && delta !== -1) || typeof reason !== 'string') return;
+
+    const text = reason.trim().slice(0, 200);
+    if (!text) return socket.emit('points-error', 'Reason likhna zaroori hai');
+
+    try {
+      const uSnap = await pointsUserRef(roomCode, target).get();
+      if (!uSnap.exists || uSnap.data().deleted === true) {
+        return socket.emit('points-error', 'Ye points box nahi mila');
+      }
+      const req = {
+        id: makeId(),
+        target: uSnap.data().name,
+        delta,
+        reason: text,
+        by: name,
+        status: 'pending',
+        ts: Date.now()
+      };
+      await roomRef(roomCode).collection('pointRequests').doc(req.id).set(req);
+      emitToUnlocked(roomCode, 'points-new-request', req);
+    } catch (err) {
+      console.error('Points request failed:', err.message);
+      socket.emit('points-error', 'Request nahi ja payi');
+    }
+  });
+
+  // Dusra koi ek approve kare to point badalta hai; mana kare to requester ko "Denied"
+  socket.on('points-decide', async ({ id, approve } = {}) => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db || typeof id !== 'string' || id.length > 60) return;
+
+    const reqRef = roomRef(roomCode).collection('pointRequests').doc(id);
+    try {
+      let result = null;
+      await db.runTransaction(async (t) => {
+        result = null;
+        const snap = await t.get(reqRef);
+        if (!snap.exists) return;
+        const r = snap.data();
+        if (r.status !== 'pending' || r.by === name) return;
+
+        if (approve === true) {
+          const uRef = pointsUserRef(roomCode, r.target);
+          const uSnap = await t.get(uRef);
+          if (!uSnap.exists || uSnap.data().deleted === true) return;
+          const next = (uSnap.data().points || 0) + r.delta;
+          const entry = {
+            id: makeId(),
+            target: r.target,
+            delta: r.delta,
+            reason: r.reason,
+            by: r.by,
+            approvedBy: name,
+            ts: Date.now()
+          };
+          t.update(uRef, { points: next });
+          t.set(uRef.collection('history').doc(entry.id), entry);
+          t.update(reqRef, { status: 'approved', decidedBy: name, decidedAt: entry.ts });
+          result = { id, approved: true, target: r.target, points: next, entry };
+        } else {
+          t.update(reqRef, { status: 'denied', decidedBy: name, decidedAt: Date.now() });
+          result = { id, approved: false, target: r.target };
+        }
+      });
+
+      if (result) {
+        result.decidedBy = name;
+        emitToUnlocked(roomCode, 'points-decided', result);
+      } else {
+        socket.emit('points-decided', { id, gone: true });
+      }
+    } catch (err) {
+      console.error('Points decide failed:', err.message);
+      socket.emit('points-error', 'Kuch gadbad hui, dobara try karo');
+    }
+  });
+
+  // Requester ne "Denied" wala card dekh liya
+  socket.on('points-dismiss', async ({ id } = {}) => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db || typeof id !== 'string' || id.length > 60) return;
+    try {
+      const ref = roomRef(roomCode).collection('pointRequests').doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const r = snap.data();
+      if (r.by !== name || r.status !== 'denied') return;
+      await ref.update({ status: 'denied-seen' });
+    } catch (err) {
+      console.error('Points dismiss failed:', err.message);
+    }
+  });
+
+  // Kisi ek user ki point history (naye se purane)
+  socket.on('points-history', async ({ name: who, before } = {}) => {
+    const { roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db || typeof who !== 'string' || !who) return;
+    const append = typeof before === 'number';
+    try {
+      let q = pointsUserRef(roomCode, who).collection('history');
+      if (append) q = q.where('ts', '<', before);
+      const snap = await q.orderBy('ts', 'desc').limit(POINTS_HISTORY_PAGE).get();
+      const items = snap.docs.map((d) => d.data());
+      socket.emit('points-history-list', {
+        name: who,
+        items,
+        append,
+        done: items.length < POINTS_HISTORY_PAGE
+      });
+    } catch (err) {
+      console.error('Points history failed:', err.message);
+      socket.emit('points-history-list', { name: who, items: [], append, done: true });
+    }
+  });
+
+  // Admin: kisi ka points box (aur uski history, reasons, requests) hamesha ke liye hatao
+  socket.on('points-delete-user', async ({ name: who, password } = {}) => {
+    const { roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db || typeof who !== 'string' || !who) return;
+
+    if (Date.now() < socket.data.adminLockUntil) {
+      return socket.emit('admin-error', 'Bahut galat try ho gaye, thodi der baad try karo');
+    }
+    if (!process.env.ADMIN_PASSWORD) {
+      return socket.emit('admin-error', 'Admin password abhi set nahi hai');
+    }
+    if (!adminOk(password)) {
+      socket.data.adminFails += 1;
+      if (socket.data.adminFails >= 5) {
+        socket.data.adminLockUntil = Date.now() + 60 * 1000;
+        socket.data.adminFails = 0;
+      }
+      return socket.emit('admin-error', 'Chalaki mat karo');
+    }
+    socket.data.adminFails = 0;
+
+    try {
+      const uRef = pointsUserRef(roomCode, who);
+      const snap = await uRef.get();
+      if (!snap.exists || snap.data().deleted === true) {
+        return socket.emit('admin-error', 'Ye box pehle hi hat chuka hai');
+      }
+      const target = snap.data().name;
+
+      await deleteCollection(uRef.collection('history'));
+      const reqs = await roomRef(roomCode)
+        .collection('pointRequests')
+        .where('target', '==', target)
+        .get();
+      if (!reqs.empty) {
+        const batch = db.batch();
+        reqs.docs.forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      }
+      // Nishan chhod do taaki ye user dobara kabhi na bane
+      await uRef.set({ name: target, points: 0, deleted: true });
+
+      emitToUnlocked(roomCode, 'points-user-deleted', { name: target });
+    } catch (err) {
+      console.error('Points user delete failed:', err.message);
+      socket.emit('admin-error', 'Delete nahi ho paya, dobara try karo');
+    }
+  });
+
+  // Shared notes: koi bhi kuch bhi likh sakta hai (delete nahi hota)
+  socket.on('notes-get', async () => {
+    const { roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db) return;
+    try {
+      const snap = await roomRef(roomCode)
+        .collection('notes')
+        .orderBy('ts', 'desc')
+        .limit(NOTES_LIMIT)
+        .get();
+      socket.emit('notes-list', snap.docs.map((d) => d.data()).reverse());
+    } catch (err) {
+      console.error('Notes load failed:', err.message);
+      socket.emit('notes-list', []);
+    }
+  });
+
+  socket.on('note-add', async ({ text } = {}) => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !db || typeof text !== 'string') return;
+    const t = text.trim().slice(0, 1000);
+    if (!t) return;
+    try {
+      const note = { id: makeId(), by: name, text: t, ts: Date.now() };
+      await roomRef(roomCode).collection('notes').doc(note.id).set(note);
+      emitToUnlocked(roomCode, 'note-added', note);
+    } catch (err) {
+      console.error('Note save failed:', err.message);
+      socket.emit('points-error', 'Note save nahi hua');
+    }
   });
 
   socket.on('typing', () => {
@@ -697,7 +987,7 @@ io.on('connection', (socket) => {
     leaveTimers.set(key, setTimeout(() => {
       leaveTimers.delete(key);
       leftAnnounced.add(key);
-      io.to(roomCode).emit('system-message', `${name} left the room`);
+      announcePresence(roomCode, name, 'leave');
     }, LEAVE_GRACE_MS));
   });
 });
