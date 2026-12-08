@@ -6,7 +6,14 @@ const multer = require('multer');
 const fs = require('fs');
 const crypto = require('crypto');
 const admin = require('firebase-admin');
-const { S3Client, PutObjectCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
+const {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  DeleteObjectCommand,
+  ListObjectsV2Command
+} = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 
 const app = express();
@@ -47,34 +54,204 @@ if (
 }
 
 // ---------- Backblaze B2 setup (permanent media) ----------
-let s3 = null;
-const B2_BUCKET = process.env.B2_BUCKET;
-if (
-  process.env.B2_KEY_ID &&
-  process.env.B2_APPLICATION_KEY &&
-  process.env.B2_ENDPOINT &&
-  B2_BUCKET
-) {
+// Do accounts:
+//  - tempStore (dost ka account, env variables ..._2): nayi files pehle yahin jaati hain, 1 din rehti hain
+//  - mainStore (tumhara main account, env variables bina _2 ke): hamesha ke liye backup
+const TEMP_TTL_MS = 24 * 60 * 60 * 1000;       // dost wale account mein file 1 din rahegi
+const TEMP_SERVE_MS = 22 * 60 * 60 * 1000;     // itni purani file ke liye seedha main account use hoga
+const SWEEP_EVERY_MS = 60 * 60 * 1000;         // har ghante safai + backup check
+
+function makeStore(label, keyId, appKey, endpointRaw, bucket) {
+  if (!keyId || !appKey || !endpointRaw || !bucket) return null;
   try {
-    const endpoint = process.env.B2_ENDPOINT.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    const endpoint = endpointRaw.replace(/^https?:\/\//, '').replace(/\/+$/, '');
     const region = endpoint.split('.')[1];
-    s3 = new S3Client({
+    const s3 = new S3Client({
       endpoint: 'https://' + endpoint,
       region,
       credentials: {
-        accessKeyId: process.env.B2_KEY_ID,
-        secretAccessKey: process.env.B2_APPLICATION_KEY
+        accessKeyId: keyId,
+        secretAccessKey: appKey
       },
       forcePathStyle: true,
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED'
     });
-    console.log('Backblaze B2 connected');
+    console.log('Backblaze B2 connected: ' + label);
+    return { label, bucket, s3 };
   } catch (err) {
-    console.error('B2 setup failed:', err.message);
+    console.error('B2 setup failed (' + label + '):', err.message);
+    return null;
   }
-} else {
+}
+
+const mainStore = makeStore(
+  'main',
+  process.env.B2_KEY_ID,
+  process.env.B2_APPLICATION_KEY,
+  process.env.B2_ENDPOINT,
+  process.env.B2_BUCKET
+);
+
+const tempStore = makeStore(
+  'friend',
+  process.env.B2_KEY_ID_2,
+  process.env.B2_APPLICATION_KEY_2,
+  process.env.B2_ENDPOINT_2,
+  process.env.B2_BUCKET_2
+);
+
+// primary = jahan nayi files jaati hain aur pehle dikhayi jaati hain
+// backup  = main account (sirf tab jab dost wala account bhi chal raha ho)
+const primary = tempStore || mainStore;
+const backup = tempStore && mainStore ? mainStore : null;
+
+if (!primary) {
   console.log('B2 env variables missing - media will be saved on server (temporary)');
+} else if (backup) {
+  console.log('B2 mode: friend account first (1 day), main account = permanent backup');
+} else {
+  console.log('B2 mode: single account (' + primary.label + ')');
+}
+
+// ---------- B2 helpers ----------
+function isNotFound(err) {
+  return (
+    err &&
+    (err.name === 'NotFound' ||
+      err.name === 'NoSuchKey' ||
+      (err.$metadata && err.$metadata.httpStatusCode === 404))
+  );
+}
+
+// File hai to uski jaankari (head) deta hai, nahi hai to null
+async function headOrNull(store, key) {
+  try {
+    return await store.s3.send(new HeadObjectCommand({ Bucket: store.bucket, Key: key }));
+  } catch (err) {
+    if (isNotFound(err)) return null;
+    throw err;
+  }
+}
+
+// Key mein makeId() ka time chhupa hota hai: normal-XXXXXXXXrrrrrr.ext -> file kitni purani hai
+function keyAge(key) {
+  const m = /^(?:normal|secret)-([0-9a-z]{8})[0-9a-z]{6}/.exec(key);
+  if (!m) return null;
+  const t = parseInt(m[1], 36);
+  if (!Number.isFinite(t)) return null;
+  return Date.now() - t;
+}
+
+function keyFromUrl(url) {
+  if (typeof url !== 'string') return null;
+  const m = /^\/media\/([a-zA-Z0-9._-]+)$/.exec(url);
+  return m ? m[1] : null;
+}
+
+// Dost wale account se file ko main account mein copy karo (pehle se hai to kuch nahi karta)
+const backingUp = new Set();
+
+async function copyToBackup(key) {
+  if (!backup) return;
+  if (await headOrNull(backup, key)) return;
+
+  const obj = await primary.s3.send(new GetObjectCommand({ Bucket: primary.bucket, Key: key }));
+  await backup.s3.send(
+    new PutObjectCommand({
+      Bucket: backup.bucket,
+      Key: key,
+      Body: obj.Body,
+      ContentLength: obj.ContentLength,
+      ContentType: obj.ContentType
+    })
+  );
+}
+
+// Peeche se (background mein) backup, fail ho to 30 second baad dobara (3 baar tak)
+function queueBackup(key, attempt = 1) {
+  if (!backup || !key || backingUp.has(key)) return;
+  backingUp.add(key);
+  copyToBackup(key)
+    .catch((err) => {
+      console.error('Backup copy failed (' + key + ', try ' + attempt + '):', err.message);
+      if (attempt < 3) setTimeout(() => queueBackup(key, attempt + 1), 30 * 1000);
+    })
+    .finally(() => backingUp.delete(key));
+}
+
+// Har ghante: jo file main mein nahi hai use copy karo; jo 1 din se purani hai
+// AUR main mein safe pahunch chuki hai, sirf use dost wale account se hatao.
+let sweeping = false;
+async function sweepTemp() {
+  if (!backup || sweeping) return;
+  sweeping = true;
+  let copied = 0;
+  let deleted = 0;
+  try {
+    let token;
+    do {
+      const page = await primary.s3.send(
+        new ListObjectsV2Command({
+          Bucket: primary.bucket,
+          ContinuationToken: token,
+          MaxKeys: 200
+        })
+      );
+      for (const o of page.Contents || []) {
+        try {
+          let inMain = await headOrNull(backup, o.Key);
+          if (!inMain) {
+            await copyToBackup(o.Key);
+            copied += 1;
+            inMain = await headOrNull(backup, o.Key);
+          }
+          const old = o.LastModified && Date.now() - new Date(o.LastModified).getTime() > TEMP_TTL_MS;
+          // Delete tabhi jab main mein file maujood ho aur size bilkul barabar ho
+          if (old && inMain && inMain.ContentLength === o.Size) {
+            await primary.s3.send(new DeleteObjectCommand({ Bucket: primary.bucket, Key: o.Key }));
+            deleted += 1;
+          }
+        } catch (err) {
+          console.error('Sweep failed for ' + o.Key + ':', err.message);
+        }
+      }
+      token = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (token);
+    if (copied || deleted) console.log('Sweep done: copied ' + copied + ', removed ' + deleted);
+  } catch (err) {
+    console.error('Sweep failed:', err.message);
+  } finally {
+    sweeping = false;
+  }
+}
+
+// Kaun si file kahan se dikhani hai (dost wala pehle, nahi to main)
+const tempSeen = new Map();
+let tempDownUntil = 0;
+
+async function chooseStore(key) {
+  if (!backup) return primary;
+
+  const age = keyAge(key);
+  if (age !== null && age > TEMP_SERVE_MS) return backup;
+  if (Date.now() < tempDownUntil) return backup;
+
+  const seen = tempSeen.get(key);
+  if (seen && seen > Date.now()) return primary;
+
+  try {
+    const found = await headOrNull(primary, key);
+    if (!found) return backup;
+    tempSeen.set(key, Date.now() + 50 * 60 * 1000);
+    if (tempSeen.size > 5000) tempSeen.delete(tempSeen.keys().next().value);
+    return primary;
+  } catch (err) {
+    // Dost wale account ki limit poori / koi dikkat: 5 minute main se kaam chalao
+    console.error('Friend account unavailable, using main for 5 min:', err.message);
+    tempDownUntil = Date.now() + 5 * 60 * 1000;
+    return backup;
+  }
 }
 
 // ---------- Upload setup ----------
@@ -89,7 +266,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Seedha upload: phone ko B2 mein file bhejne ka chhota temporary link do.
 // File server se nahi guzarti, isliye Render ka data nahi lagta.
 app.post('/presign-upload', async (req, res) => {
-  if (!s3) return res.status(503).json({ error: 'B2 not configured' });
+  if (!primary) return res.status(503).json({ error: 'B2 not configured' });
 
   const { type, name, secret } = req.body || {};
   if (typeof type !== 'string' || !/^(image|video)\/[a-zA-Z0-9.+-]+$/.test(type)) {
@@ -105,8 +282,8 @@ app.post('/presign-upload', async (req, res) => {
     const key = (secret === true ? 'secret-' : 'normal-') + makeId() + ext;
 
     const uploadUrl = await getSignedUrl(
-      s3,
-      new PutObjectCommand({ Bucket: B2_BUCKET, Key: key, ContentType: type }),
+      primary.s3,
+      new PutObjectCommand({ Bucket: primary.bucket, Key: key, ContentType: type }),
       { expiresIn: 600 }
     );
 
@@ -121,7 +298,7 @@ app.post('/presign-upload', async (req, res) => {
 app.post('/upload', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file' });
 
-  if (!s3) {
+  if (!primary) {
     return res.json({
       url: '/uploads/' + req.file.filename,
       type: req.file.mimetype
@@ -136,9 +313,9 @@ app.post('/upload', upload.single('file'), async (req, res) => {
       .slice(0, 10);
     const key = (req.query.secret === '1' ? 'secret-' : 'normal-') + makeId() + ext;
 
-    await s3.send(
+    await primary.s3.send(
       new PutObjectCommand({
-        Bucket: B2_BUCKET,
+        Bucket: primary.bucket,
         Key: key,
         Body: fs.createReadStream(req.file.path),
         ContentLength: req.file.size,
@@ -147,6 +324,7 @@ app.post('/upload', upload.single('file'), async (req, res) => {
     );
 
     res.json({ url: '/media/' + key, type: req.file.mimetype });
+    queueBackup(key);
   } catch (err) {
     console.error('B2 upload failed:', err.message);
     res.status(500).json({ error: 'Upload failed' });
@@ -156,14 +334,16 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 });
 
 // B2 ki private file dikhane ke liye: ek ghante ka temporary link
+// Pehle dost wala account, wahan na mile (1 din se purani) ya limit poori ho to main account
 app.get('/media/:key', async (req, res) => {
-  if (!s3) return res.status(404).end();
+  if (!primary) return res.status(404).end();
   const key = req.params.key;
   if (!/^[a-zA-Z0-9._-]+$/.test(key)) return res.status(400).end();
   try {
+    const store = await chooseStore(key);
     const url = await getSignedUrl(
-      s3,
-      new GetObjectCommand({ Bucket: B2_BUCKET, Key: key }),
+      store.s3,
+      new GetObjectCommand({ Bucket: store.bucket, Key: key }),
       { expiresIn: 3600 }
     );
     res.set('Cache-Control', 'private, max-age=3000');
@@ -841,6 +1021,9 @@ io.on('connection', (socket) => {
       type,
       replyTo: replyTo || null
     });
+
+    // Upload poora ho chuka hai: ab file ki copy main account mein bhi rakh lo
+    queueBackup(keyFromUrl(url));
   });
 
   socket.on('secret-message', (data) => {
@@ -911,6 +1094,9 @@ io.on('connection', (socket) => {
     emitToUnlocked(roomCode, 'secret-message', msg);
     saveSecretMessage(roomCode, msg);
     saveSecretMedia(roomCode, msg);
+
+    // Upload poora ho chuka hai: ab file ki copy main account mein bhi rakh lo
+    queueBackup(keyFromUrl(url));
   });
 
   // ---------- Call (audio / video) ----------
@@ -995,4 +1181,10 @@ io.on('connection', (socket) => {
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+
+  // Dost wale account ki safai + main mein backup ki jaanch: start ke 1 minute baad, phir har ghante
+  if (backup) {
+    setTimeout(sweepTemp, 60 * 1000);
+    setInterval(sweepTemp, SWEEP_EVERY_MS);
+  }
 });
