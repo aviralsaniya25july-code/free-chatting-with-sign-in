@@ -697,7 +697,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   border: 2px solid #fff;
   cursor: pointer;
 }
-#local-video { transform: scaleX(-1); }
 #call-info {
   position: absolute;
   top: 56px;
@@ -731,12 +730,13 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   bottom: 36px;
   display: flex;
   justify-content: center;
-  gap: 18px;
+  gap: 12px;
   z-index: 4;
 }
 #call-controls button {
-  width: 62px;
-  height: 62px;
+  position: relative;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: none;
   background: rgba(255,255,255,0.22);
@@ -746,9 +746,127 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   align-items: center;
   justify-content: center;
 }
-#call-controls button .ic { width: 28px; height: 28px; }
+#call-controls button .ic { width: 25px; height: 25px; }
 #call-controls button.active { background: #fff; color: #1b1b24; }
 #call-controls button.end { background: #ff3b30; color: #fff; }
+.call-chat-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+/* Video call ke andar chat box */
+#call-chat-box {
+  display: none;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 106px;
+  height: 245px;
+  background: rgba(20, 20, 30, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 16px;
+  z-index: 5;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+}
+#call-chat-box.open { display: flex; }
+.cc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cc-head button {
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+#call-chat-msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cc-empty {
+  color: rgba(255,255,255,0.55);
+  font-size: 12px;
+  text-align: center;
+  margin: auto 0;
+}
+.cc-msg {
+  max-width: 82%;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.16);
+  color: #fff;
+  font-size: 13px;
+  word-break: break-word;
+  align-self: flex-start;
+}
+.cc-msg.mine {
+  background: #764ba2;
+  align-self: flex-end;
+}
+.cc-msg .cc-sender {
+  font-size: 10px;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+.cc-msg a.chat-link { color: #8ecbff; text-decoration: underline; }
+.cc-input-row {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid rgba(255,255,255,0.14);
+}
+.cc-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 18px;
+  border: none;
+  background: rgba(255,255,255,0.16);
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
+.cc-input-row input::placeholder { color: rgba(255,255,255,0.6); }
+.cc-input-row button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #764ba2;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
 /* Screen ke kinaron par chamakti roshni (front flash), apne chehre par roshni daalne ke liye */
 #flash-ring {
@@ -767,13 +885,14 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 114px;
+  bottom: 106px;
   display: none;
   justify-content: center;
   gap: 14px;
   z-index: 4;
 }
 #call-tools.show { display: flex; }
+#call-tools.chat-open { display: none; }
 #call-tools button {
   width: 48px;
   height: 48px;
@@ -854,6 +973,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <symbol id="i-mic-off" viewBox="0 0 24 24"><use href="#i-mic"/><path d="M4 4L20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
     <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
@@ -1040,6 +1160,20 @@ body.swiping { user-select: none; -webkit-user-select: none; }
       <div id="call-status"></div>
     </div>
     <div id="call-avatar"></div>
+
+    <!-- In-call chat box -->
+    <div id="call-chat-box">
+      <div class="cc-head">
+        <span id="call-chat-title">In-Call Chat</span>
+        <button type="button" onclick="toggleCallChat(false)">&#10006;</button>
+      </div>
+      <div id="call-chat-msgs"></div>
+      <div class="cc-input-row">
+        <input type="text" id="call-chat-input" placeholder="Message likho...">
+        <button type="button" onclick="sendCallChatMessage()">&#10148;</button>
+      </div>
+    </div>
+
     <div id="call-tools">
       <button id="beauty-btn" onclick="toggleBeauty()" title="Beauty filter"><svg class="ic"><use href="#i-sparkle"/></svg></button>
       <button id="flash-btn" onclick="toggleFlash()" title="Flash"><svg class="ic"><use href="#i-sun"/></svg></button>
@@ -1049,6 +1183,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
       <button id="mute-btn" onclick="toggleMute()" title="Mute"><svg class="ic"><use href="#i-mic"/></svg></button>
       <button id="speaker-btn" onclick="toggleSpeaker()" title="Speaker"><svg class="ic"><use href="#i-speaker"/></svg></button>
       <button id="video-btn" onclick="toggleVideo()" title="Video"><svg class="ic"><use href="#i-video"/></svg></button>
+      <button id="call-chat-btn" onclick="toggleCallChat()" title="Chat"><svg class="ic"><use href="#i-chat"/></svg><span id="call-chat-badge" class="call-chat-badge" style="display:none">0</span></button>
       <button id="end-btn" class="end" onclick="hangUp()" title="Cut"><svg class="ic"><use href="#i-end"/></svg></button>
     </div>
   </div>
@@ -1176,7 +1311,7 @@ socket.on('presence', ({ name, kind }) => {
   showBanner(name + (kind === 'join' ? ' joined the room' : ' left the room'));
 });
 
-/* ---------- Network toot-ne par apne aap dobara jodna (ye hissa wahi hai) ---------- */
+/* ---------- Network toot-ne par apne aap dobara jodna ---------- */
 socket.on('connect', () => {
   if (!hadConnected) { hadConnected = true; return; }
   if (!joined) return;
@@ -1477,7 +1612,7 @@ function applyHeart(container, id, name, on) {
 socket.on('heart', ({ id, name, on }) => applyHeart(messagesBox, id, name, on));
 socket.on('secret-heart', ({ id, name, on }) => applyHeart(historyList, id, name, on));
 
-/* ---------- Media upload: seedha phone se Backblaze (main account), percentage ke saath ---------- */
+/* ---------- Media upload ---------- */
 function putWithProgress(url, file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -1523,7 +1658,6 @@ async function uploadFile(file, isSecret, onProgress) {
   }
 }
 
-/* Upload ke dauran chat mein dikhne wala percentage bubble */
 function makeUploadBubble(isSecret, fileName) {
   const el = document.createElement('div');
   el.className = 'msg mine uploading';
@@ -1573,6 +1707,9 @@ socket.on('chat-message', ({ id, name, message, replyTo }) => {
   typingUsers.delete(name);
   updateTypingText();
   addTextMessage(id, name, message, name === myName, replyTo);
+  if (callState !== 'idle' && !callIsSecret) {
+    appendCallChatMessage(name, message);
+  }
 });
 
 socket.on('media-message', ({ id, name, url, type, replyTo }) => {
@@ -1612,7 +1749,7 @@ function addMediaMessage(id, name, url, type, mine, replyTo) {
   scrollDown();
 }
 
-/* Video ka pehla frame: jab dibba screen par aaye tabhi load */
+/* Video ka pehla frame */
 const lazyVideos = ('IntersectionObserver' in window)
   ? new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -1689,7 +1826,6 @@ function makeVideoBox(url) {
   return box;
 }
 
-/* Text message: normal aur secret dono chat ke liye */
 function buildTextItem(id, name, text, mine, replyTo, ts, edited) {
   const wrap = document.createElement('div');
   wrap.className = 'msg is-text' + (mine ? ' mine' : '');
@@ -1731,7 +1867,7 @@ function buildMediaItem(id, name, url, type, mine, replyTo, ts) {
   return wrap;
 }
 
-/* ---------- Voice message (play + delete) ---------- */
+/* ---------- Voice message ---------- */
 let currentVoice = null;
 
 function fmtDur(s) {
@@ -1818,7 +1954,6 @@ function setupVoicePlayer(wrap, url, dur) {
   wrap._stopVoice = () => { if (audio) audio.pause(); };
 }
 
-/* Hata ne se pehle awaaz band karo */
 function removeById(container, id) {
   container.querySelectorAll('[data-id="' + id + '"]').forEach((el) => {
     if (el._stopVoice) el._stopVoice();
@@ -1826,7 +1961,6 @@ function removeById(container, id) {
   });
 }
 
-/* Voice ko dabakar rakho: Delete ka button aata hai (admin password lagta hai) */
 let voiceHoldTimer = null;
 
 function attachVoiceHold(container) {
@@ -2028,7 +2162,6 @@ heartBtn.addEventListener('pointerdown', () => {
 heartBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- Secret chat ---------- */
-
 socket.on('history', (items) => {
   closeModal();
   if (triedPass) { secretPass = triedPass; triedPass = ''; }
@@ -2065,9 +2198,7 @@ socket.on('history', (items) => {
   if (!wasOpen) secretMsgInput.focus();
   refreshBtns();
 
-  // Notes button ka laal nishan (pending requests) ke liye
   socket.emit('points-get');
-
   if (awaitingSecret) flushSecretPending();
 });
 
@@ -2119,18 +2250,21 @@ socket.on('history-more-error', () => {
 });
 
 socket.on('secret-message', (m) => {
-  if (!secretIsOpen()) return;
-  secretTypingUsers.delete(m.name);
-  renderTyping(secretTypingLine, secretTypingUsers);
-  addSecretItem(m);
-  historyList.scrollTop = historyList.scrollHeight;
+  if (secretIsOpen()) {
+    secretTypingUsers.delete(m.name);
+    renderTyping(secretTypingLine, secretTypingUsers);
+    addSecretItem(m);
+    historyList.scrollTop = historyList.scrollHeight;
+  }
+  if (callState !== 'idle' && callIsSecret && m.message) {
+    appendCallChatMessage(m.name, m.message);
+  }
 });
 
 socket.on('secret-message-edited', ({ id, newText }) => {
   applyEdit(historyList, id, newText);
 });
 
-/* Sirf ek minute dikhne wali suchna (kahin save nahi hoti) */
 function addNotice(container, text) {
   const d = document.createElement('div');
   d.className = 'system-msg notice';
@@ -2144,7 +2278,6 @@ socket.on('secret-notice', ({ text }) => {
   if (secretIsOpen()) addNotice(historyList, text);
 });
 
-/* Media ya voice delete hui (admin ne) */
 socket.on('secret-media-deleted', ({ id }) => {
   removeById(historyList, id);
   mediaGrid.querySelectorAll('[data-id="' + id + '"]').forEach((el) => el.remove());
@@ -2217,7 +2350,6 @@ document.getElementById('secret-media-input').addEventListener('change', async (
   e.target.value = '';
 });
 
-/* Secret chat se bahar: cross ho ya "normal chat" bataun, dono mein ye hota hai */
 function goNormal(withCopy) {
   if (!secretIsOpen()) return;
   if (withCopy) copyVisibleSecretToNormal();
@@ -2225,8 +2357,6 @@ function goNormal(withCopy) {
   closeHistory();
 }
 
-/* Jo text messages secret screen par abhi dikh rahe hain, unhe sirf is user ki normal chat mein copy karo.
-   Server ko kuch nahi jaata, na save hota hai. */
 function copyVisibleSecretToNormal() {
   const box = historyList.getBoundingClientRect();
   const visible = Array.from(historyList.querySelectorAll('.msg.is-text')).filter((el) => {
@@ -2246,7 +2376,6 @@ function copyVisibleSecretToNormal() {
     const text = src.dataset.text;
     const el = buildTextItem('local-' + (++pendingCounter), name, text, name === myName, null, null, false);
     el._editable = false;
-    // (pehle yahan reply band kar diya tha, isliye swipe se reply nahi aata tha; ab swipe-reply chalega)
     el.classList.add('local');
     messagesBox.appendChild(el);
   });
@@ -2342,7 +2471,6 @@ function clearSelection() {
   setSelectMode(false);
 }
 
-/* Delete dabane par admin password poochta hai; sahi ho to sab jagah se hat jati hai */
 let mediaDeleteIds = null;
 let voiceDelete = null;
 
@@ -2357,7 +2485,6 @@ function deleteSelectedMedia() {
   adminInput.focus();
 }
 
-/* Koi bhi media dabakar rakhne se chun sakte hain (delete ke liye admin password lagta hai) */
 function attachMediaGesture(cell, link, m) {
   let t = null;
   let fired = false;
@@ -2440,7 +2567,7 @@ socket.on('media-list', (res) => {
   }
 });
 
-/* ---------- Notes: points (+ / -, reason, approval, history) aur shared notes ---------- */
+/* ---------- Notes: points + shared notes ---------- */
 const notesPanel = document.getElementById('notes-panel');
 const notesBody = document.getElementById('notes-body');
 const notesTitle = document.getElementById('notes-title');
@@ -2452,10 +2579,10 @@ const adminModal = document.getElementById('admin-modal');
 const adminInput = document.getElementById('admin-input');
 const reqBadge = document.getElementById('req-badge');
 
-let notesUsers = [];       // [{ name, points }]
-let notesRequests = [];    // pending + (apne) denied requests
-let notesList = [];        // shared notes, purane se naye
-let notesTab = 'points';   // 'points' | 'notes' | 'history'
+let notesUsers = [];
+let notesRequests = [];
+let notesList = [];
+let notesTab = 'points';
 let notesHistName = null;
 let notesHistOldest = null;
 let reasonCtx = null;
@@ -2603,7 +2730,6 @@ function buildPointRow(u) {
     row.appendChild(del);
   }
 
-  // Box ko dabakar rakho: Delete ka option aata hai (admin password lagta hai)
   row.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
     clearTimeout(rowHoldTimer);
@@ -2648,7 +2774,6 @@ function renderPointsTab() {
   box.scrollTop = prev;
 }
 
-/* Reason poochne wala box */
 function openReason(target, delta) {
   reasonCtx = { target, delta };
   document.getElementById('reason-title').innerText = signText(delta) + ' point: ' + target;
@@ -2697,7 +2822,6 @@ function dismissRequest(id) {
   renderNotes();
 }
 
-/* Admin password (points box / media / voice delete) */
 function openAdmin(name) {
   adminTarget = name;
   mediaDeleteIds = null;
@@ -2756,7 +2880,6 @@ document.getElementById('admin-ok').addEventListener('click', submitAdmin);
 document.getElementById('admin-cancel').addEventListener('click', closeAdmin);
 adminInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') submitAdmin(); });
 
-/* Media / voice delete ho gayi: box band karo */
 socket.on('admin-ok', () => {
   if (mediaDeleteIds || voiceDelete) {
     const wasMedia = !!mediaDeleteIds;
@@ -2766,7 +2889,6 @@ socket.on('admin-ok', () => {
   }
 });
 
-/* Ek user ki history */
 function openPointHistory(name) {
   notesTab = 'history';
   notesHistName = name;
@@ -2834,7 +2956,6 @@ socket.on('points-history-list', ({ name, items, append, done }) => {
   }
 });
 
-/* Shared notes tab */
 function renderNotesTab() {
   let list = document.getElementById('notes-list-box');
   if (!list) {
@@ -2900,7 +3021,6 @@ socket.on('note-added', (n) => {
   else if (n.by !== myName && secretIsOpen()) toast(n.by + ' ne ek note likha');
 });
 
-/* Server se aane wali notes/points ki khabrein */
 socket.on('points-data', ({ users, requests }) => {
   notesUsers = users || [];
   notesRequests = requests || [];
@@ -2965,7 +3085,7 @@ socket.on('admin-error', (text) => {
   else toast(text);
 });
 
-/* ---------- Voice recorder (mic button: dabakar rakho, chhodo to send, left sarkao to delete) ---------- */
+/* ---------- Voice recorder ---------- */
 const REC_MAX_MS = 60000;
 const REC_CANCEL_PX = 70;
 let rec = null;
@@ -3039,7 +3159,6 @@ async function startRecording(r) {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (r.released) {
-      // Permission box ke chakkar mein ungli hat gayi
       stream.getTracks().forEach((t) => t.stop());
       rec = null;
       toast('Mic allow ho gaya, ab dabakar bolo');
@@ -3129,6 +3248,10 @@ const remoteVideo = document.getElementById('remote-video');
 const localVideoEl = document.getElementById('local-video');
 const incomingScreen = document.getElementById('incoming-screen');
 const toastEl = document.getElementById('toast');
+const callChatBox = document.getElementById('call-chat-box');
+const callChatMsgs = document.getElementById('call-chat-msgs');
+const callChatInput = document.getElementById('call-chat-input');
+const callChatBadge = document.getElementById('call-chat-badge');
 
 let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
 fetch('/ice-config')
@@ -3140,21 +3263,23 @@ let callState = 'idle';
 let callPeerId = null;
 let peerName = '';
 let callIsSecret = false;
+let callChatOpen = false;
+let callChatUnread = 0;
 let incomingCall = null;
 let pc = null;
 let localStream = null;
-let localVideoTrack = null;   // jo track bheja ja raha hai (asli camera ya beauty wala)
+let localVideoTrack = null;   // jo track bheja ja raha hai (mirrored / beauty / raw)
 let rawVideoTrack = null;     // asli camera ka track
 let camFacing = 'user';       // 'user' = front camera, 'environment' = back camera
 let beautyOn = false;
 let flashOn = false;
-let beautyVideo = null;
-let beautyCanvas = null;
-let beautyCtx = null;
-let beautySmall = null;
-let beautySmallCtx = null;
-let beautyTimer = null;
-let beautyTrack = null;
+let procVideo = null;
+let procCanvas = null;
+let procCtx = null;
+let procSmall = null;
+let procSmallCtx = null;
+let procTimer = null;
+let procTrack = null;
 let videoSender = null;
 let localVideoOn = false;
 let videoSending = false;
@@ -3187,6 +3312,71 @@ function setIcon(btnId, iconId) {
   const u = document.querySelector('#' + btnId + ' use');
   if (u) u.setAttribute('href', '#' + iconId);
 }
+
+/* ---------- In-Call Chat Box ---------- */
+function resetCallChat() {
+  callChatOpen = false;
+  callChatUnread = 0;
+  callChatBox.classList.remove('open');
+  callChatMsgs.innerHTML = '<div class="cc-empty">Call ke dauran yahan baat karein...</div>';
+  callChatInput.value = '';
+  updateCallChatUI();
+}
+
+function updateCallChatUI() {
+  callChatBox.classList.toggle('open', callChatOpen);
+  document.getElementById('call-chat-btn').classList.toggle('active', callChatOpen);
+  document.getElementById('call-tools').classList.toggle('chat-open', callChatOpen);
+  callChatBadge.innerText = callChatUnread;
+  callChatBadge.style.display = (!callChatOpen && callChatUnread > 0) ? 'block' : 'none';
+}
+
+function toggleCallChat(force) {
+  callChatOpen = typeof force === 'boolean' ? force : !callChatOpen;
+  if (callChatOpen) {
+    callChatUnread = 0;
+    document.getElementById('call-chat-title').innerText = callIsSecret ? '\uD83D\uDD12 Secret Call Chat' : 'Call Chat';
+  }
+  updateCallChatUI();
+  if (callChatOpen) {
+    callChatMsgs.scrollTop = callChatMsgs.scrollHeight;
+    callChatInput.focus();
+  }
+}
+
+function appendCallChatMessage(sender, text) {
+  if (!text) return;
+  const empty = callChatMsgs.querySelector('.cc-empty');
+  if (empty) empty.remove();
+
+  const mine = sender === myName;
+  const item = document.createElement('div');
+  item.className = 'cc-msg' + (mine ? ' mine' : '');
+  item.innerHTML =
+    (mine ? '' : '<div class="cc-sender">' + escapeHtml(sender) + '</div>') +
+    '<div>' + linkify(text) + '</div>';
+  callChatMsgs.appendChild(item);
+  callChatMsgs.scrollTop = callChatMsgs.scrollHeight;
+
+  if (!callChatOpen && !mine) {
+    callChatUnread++;
+    updateCallChatUI();
+  }
+}
+
+function sendCallChatMessage() {
+  const text = callChatInput.value.trim();
+  if (!text) return;
+  sendOrQueue(callIsSecret, callIsSecret ? 'secret-message' : 'chat-message', {
+    message: text,
+    replyTo: null
+  });
+  callChatInput.value = '';
+}
+
+callChatInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') sendCallChatMessage();
+});
 
 function showIncoming(title, name, isVideo, onOk, onNo) {
   document.getElementById('inc-title').innerText = title;
@@ -3263,6 +3453,7 @@ function updateCallUI() {
   document.getElementById('flash-ring').classList.toggle('on', flashOn && localVideoOn);
   document.getElementById('beauty-btn').classList.toggle('active', beautyOn);
   document.getElementById('flash-btn').classList.toggle('active', flashOn);
+  updateCallChatUI();
 }
 
 function setCallName() {
@@ -3271,6 +3462,7 @@ function setCallName() {
 }
 
 function openCallScreen(status) {
+  resetCallChat();
   setCallName();
   setStatus(status);
   callScreen.style.display = 'flex';
@@ -3521,8 +3713,6 @@ function toggleMute() {
   updateCallUI();
 }
 
-// Speaker: awaaz kabhi band nahi hoti. Jahan browser allow kare wahan loudspeaker aur kaan
-// wale speaker ke beech badalta hai, warna bata deta hai.
 async function toggleSpeaker() {
   if (typeof remoteVideo.setSinkId !== 'function') {
     toast('Is phone mein speaker yahan se nahi badalta. iPhone mein Control Center se Speaker chuno');
@@ -3570,9 +3760,8 @@ async function toggleVideo() {
   }, 20000);
 }
 
-/* ---------- Camera, beauty filter, flash, camera badlo ---------- */
+/* ---------- Camera, Front Mirror Share, Beauty Filter, Flash, Camera Flip ---------- */
 
-// Camera kholo (front ya back)
 async function openCamera(facing) {
   const s = await navigator.mediaDevices.getUserMedia({
     video: {
@@ -3587,28 +3776,26 @@ async function openCamera(facing) {
   return t;
 }
 
-// Beauty filter band karo aur uska saaman hatao
-function stopBeautyPipeline() {
-  if (beautyTimer) { clearInterval(beautyTimer); beautyTimer = null; }
-  if (beautyTrack) { try { beautyTrack.stop(); } catch (e) {} beautyTrack = null; }
-  if (beautyVideo) {
-    try { beautyVideo.pause(); } catch (e) {}
-    beautyVideo.srcObject = null;
-    if (beautyVideo.parentNode) beautyVideo.parentNode.removeChild(beautyVideo);
-    beautyVideo = null;
+function stopVideoPipeline() {
+  if (procTimer) { clearInterval(procTimer); procTimer = null; }
+  if (procTrack) { try { procTrack.stop(); } catch (e) {} procTrack = null; }
+  if (procVideo) {
+    try { procVideo.pause(); } catch (e) {}
+    procVideo.srcObject = null;
+    if (procVideo.parentNode) procVideo.parentNode.removeChild(procVideo);
+    procVideo = null;
   }
-  beautyCanvas = null;
-  beautyCtx = null;
-  beautySmall = null;
-  beautySmallCtx = null;
+  procCanvas = null;
+  procCtx = null;
+  procSmall = null;
+  procSmallCtx = null;
 }
 
-// Beauty filter: chehra halka smooth aur thoda fair. Har frame par asli video ko thoda dhundhla karke
-// upar mila deta hai aur halki roshni jodta hai. Isse video bhejne se pehle hi filter lag jata hai,
-// isliye saamne wale ko bhi wahi dikhta hai.
-async function startBeautyPipeline() {
+/* Front camera ke liye video ko pehle hi mirror (horizontal flip) karta hai aur beauty filter
+   lagata hai, taaki aapko aur saamne wale dono ko bilkul phone ke front camera jaisa mirror video dikhe */
+async function startVideoPipeline({ mirror, beauty }) {
   if (!rawVideoTrack) return null;
-  stopBeautyPipeline();
+  stopVideoPipeline();
   try {
     const v = document.createElement('video');
     v.muted = true;
@@ -3644,57 +3831,74 @@ async function startBeautyPipeline() {
 
     const draw = () => {
       if (v.readyState < 2) return;
+      ctx.save();
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
+      if (mirror) {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(v, 0, 0, w, h);
-      sctx.drawImage(v, 0, 0, sc.width, sc.height);
-      ctx.globalAlpha = 0.45;          // halka smooth
-      ctx.drawImage(sc, 0, 0, w, h);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'screen';
-      ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'source-over';
+
+      if (beauty) {
+        sctx.drawImage(v, 0, 0, sc.width, sc.height);
+        ctx.globalAlpha = 0.45;          // halka smooth
+        ctx.drawImage(sc, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
     };
     draw();
 
-    beautyVideo = v;
-    beautyCanvas = c;
-    beautyCtx = ctx;
-    beautySmall = sc;
-    beautySmallCtx = sctx;
-    beautyTimer = setInterval(draw, 33);
+    procVideo = v;
+    procCanvas = c;
+    procCtx = ctx;
+    procSmall = sc;
+    procSmallCtx = sctx;
+    procTimer = setInterval(draw, 33);
 
     const out = c.captureStream(30);
-    beautyTrack = out.getVideoTracks()[0];
-    try { beautyTrack.contentHint = 'detail'; } catch (e) {}
-    return beautyTrack;
+    procTrack = out.getVideoTracks()[0];
+    try { procTrack.contentHint = 'detail'; } catch (e) {}
+    return procTrack;
   } catch (err) {
-    console.warn('Beauty filter start failed:', err);
-    stopBeautyPipeline();
+    console.warn('Video pipeline start failed:', err);
+    stopVideoPipeline();
     return null;
   }
 }
 
-// Jo track bhejna hai wo chuno (beauty on ho to filter wala, warna asli camera) aur lagao
 async function rebuildLocalTrack() {
   if (!rawVideoTrack) return;
+  const shouldMirror = camFacing === 'user';
   let t = rawVideoTrack;
-  if (beautyOn) {
-    const b = await startBeautyPipeline();
-    if (b) {
-      t = b;
+  let mirroredInStream = false;
+
+  if (shouldMirror || beautyOn) {
+    const processed = await startVideoPipeline({ mirror: shouldMirror, beauty: beautyOn });
+    if (processed) {
+      t = processed;
+      mirroredInStream = shouldMirror;
     } else {
-      beautyOn = false;
-      toast('Beauty filter is phone mein nahi chal paya');
+      stopVideoPipeline();
+      if (beautyOn) {
+        beautyOn = false;
+        toast('Beauty filter is phone mein nahi chal paya');
+      }
     }
   } else {
-    stopBeautyPipeline();
+    stopVideoPipeline();
   }
+
   localVideoTrack = t;
   localVideoEl.srcObject = new MediaStream([t]);
-  localVideoEl.style.transform = camFacing === 'user' ? '' : 'none';
+  // Agar stream canvas se pehle hi mirror ho chuki hai to CSS flip nahi lagana, warna fallback mirror lagao
+  localVideoEl.style.transform = (shouldMirror && !mirroredInStream) ? 'scaleX(-1)' : 'none';
   localVideoEl.play().catch(() => {});
+
   if (videoSending && videoSender) {
     try { await videoSender.replaceTrack(t); } catch (e) { console.error(e); }
     tuneVideo();
@@ -3735,7 +3939,7 @@ async function switchCamera() {
   const prev = camFacing;
   const next = prev === 'user' ? 'environment' : 'user';
   const old = rawVideoTrack;
-  old.stop(); // kai phones mein dono camera ek saath nahi khulte
+  old.stop();
   try {
     rawVideoTrack = await openCamera(next);
     camFacing = next;
@@ -3774,7 +3978,7 @@ async function stopCamera() {
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
   if (rawVideoTrack) rawVideoTrack.stop();
   rawVideoTrack = null;
-  stopBeautyPipeline();
+  stopVideoPipeline();
   localVideoTrack = null;
   localVideoEl.srcObject = null;
   localVideoOn = false;
@@ -3820,7 +4024,7 @@ function cleanupCall(msg) {
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   if (localStream) localStream.getTracks().forEach((t) => t.stop());
   if (rawVideoTrack) rawVideoTrack.stop();
-  stopBeautyPipeline();
+  stopVideoPipeline();
   localStream = null;
   localVideoTrack = null;
   rawVideoTrack = null;
@@ -3843,6 +4047,7 @@ function cleanupCall(msg) {
   remoteVideo.srcObject = null;
   localVideoEl.srcObject = null;
   callScreen.style.display = 'none';
+  resetCallChat();
   updateCallUI();
   if (msg) toast(msg);
 }
