@@ -750,6 +750,45 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #call-controls button.active { background: #fff; color: #1b1b24; }
 #call-controls button.end { background: #ff3b30; color: #fff; }
 
+/* Screen ke kinaron par chamakti roshni (front flash), apne chehre par roshni daalne ke liye */
+#flash-ring {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: 34px solid #fffdf7;
+  box-shadow: inset 0 0 70px 30px rgba(255,253,247,0.95);
+}
+#flash-ring.on { display: block; }
+
+/* Video ke tools: beauty, flash, camera badlo (sirf jab apna video chalu ho) */
+#call-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 114px;
+  display: none;
+  justify-content: center;
+  gap: 14px;
+  z-index: 4;
+}
+#call-tools.show { display: flex; }
+#call-tools button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.22);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#call-tools button .ic { width: 24px; height: 24px; }
+#call-tools button.active { background: #fff; color: #1b1b24; }
+
 #incoming-screen {
   z-index: 40;
   flex-direction: column;
@@ -820,6 +859,9 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
     <symbol id="i-switch" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
     <symbol id="i-notes" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></symbol>
     <symbol id="i-photos" viewBox="0 0 24 24">
       <ellipse cx="12" cy="6.6" rx="3" ry="4.6" fill="#f5584f" opacity=".85"/>
       <ellipse cx="12" cy="6.6" rx="3" ry="4.6" fill="#ff9a2e" opacity=".85" transform="rotate(45 12 12)"/>
@@ -992,11 +1034,17 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   <div id="call-screen" class="overlay">
     <video id="remote-video" class="cv cv-big" autoplay playsinline></video>
     <video id="local-video" class="cv cv-small" autoplay playsinline muted></video>
+    <div id="flash-ring"></div>
     <div id="call-info">
       <div id="call-name"></div>
       <div id="call-status"></div>
     </div>
     <div id="call-avatar"></div>
+    <div id="call-tools">
+      <button id="beauty-btn" onclick="toggleBeauty()" title="Beauty filter"><svg class="ic"><use href="#i-sparkle"/></svg></button>
+      <button id="flash-btn" onclick="toggleFlash()" title="Flash"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button id="flip-btn" onclick="switchCamera()" title="Camera badlo"><svg class="ic"><use href="#i-flip"/></svg></button>
+    </div>
     <div id="call-controls">
       <button id="mute-btn" onclick="toggleMute()" title="Mute"><svg class="ic"><use href="#i-mic"/></svg></button>
       <button id="speaker-btn" onclick="toggleSpeaker()" title="Speaker"><svg class="ic"><use href="#i-speaker"/></svg></button>
@@ -3095,7 +3143,18 @@ let callIsSecret = false;
 let incomingCall = null;
 let pc = null;
 let localStream = null;
-let localVideoTrack = null;
+let localVideoTrack = null;   // jo track bheja ja raha hai (asli camera ya beauty wala)
+let rawVideoTrack = null;     // asli camera ka track
+let camFacing = 'user';       // 'user' = front camera, 'environment' = back camera
+let beautyOn = false;
+let flashOn = false;
+let beautyVideo = null;
+let beautyCanvas = null;
+let beautyCtx = null;
+let beautySmall = null;
+let beautySmallCtx = null;
+let beautyTimer = null;
+let beautyTrack = null;
 let videoSender = null;
 let localVideoOn = false;
 let videoSending = false;
@@ -3200,6 +3259,10 @@ function updateCallUI() {
   setIcon('speaker-btn', 'i-speaker');
   document.getElementById('speaker-btn').classList.toggle('active', speakerOn);
   document.getElementById('video-btn').classList.toggle('active', localVideoOn);
+  document.getElementById('call-tools').classList.toggle('show', localVideoOn);
+  document.getElementById('flash-ring').classList.toggle('on', flashOn && localVideoOn);
+  document.getElementById('beauty-btn').classList.toggle('active', beautyOn);
+  document.getElementById('flash-btn').classList.toggle('active', flashOn);
 }
 
 function setCallName() {
@@ -3507,26 +3570,188 @@ async function toggleVideo() {
   }, 20000);
 }
 
+/* ---------- Camera, beauty filter, flash, camera badlo ---------- */
+
+// Camera kholo (front ya back)
+async function openCamera(facing) {
+  const s = await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: { ideal: facing },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 }
+    }
+  });
+  const t = s.getVideoTracks()[0];
+  try { t.contentHint = 'detail'; } catch (e) {}
+  return t;
+}
+
+// Beauty filter band karo aur uska saaman hatao
+function stopBeautyPipeline() {
+  if (beautyTimer) { clearInterval(beautyTimer); beautyTimer = null; }
+  if (beautyTrack) { try { beautyTrack.stop(); } catch (e) {} beautyTrack = null; }
+  if (beautyVideo) {
+    try { beautyVideo.pause(); } catch (e) {}
+    beautyVideo.srcObject = null;
+    if (beautyVideo.parentNode) beautyVideo.parentNode.removeChild(beautyVideo);
+    beautyVideo = null;
+  }
+  beautyCanvas = null;
+  beautyCtx = null;
+  beautySmall = null;
+  beautySmallCtx = null;
+}
+
+// Beauty filter: chehra halka smooth aur thoda fair. Har frame par asli video ko thoda dhundhla karke
+// upar mila deta hai aur halki roshni jodta hai. Isse video bhejne se pehle hi filter lag jata hai,
+// isliye saamne wale ko bhi wahi dikhta hai.
+async function startBeautyPipeline() {
+  if (!rawVideoTrack) return null;
+  stopBeautyPipeline();
+  try {
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+    document.body.appendChild(v);
+    v.srcObject = new MediaStream([rawVideoTrack]);
+    try { await v.play(); } catch (e) {}
+
+    let tries = 0;
+    while ((!v.videoWidth || !v.videoHeight) && tries < 40) {
+      await new Promise((r) => setTimeout(r, 50));
+      tries++;
+    }
+    if (!v.videoWidth || !v.videoHeight || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+      v.srcObject = null;
+      if (v.parentNode) v.parentNode.removeChild(v);
+      return null;
+    }
+
+    const w = v.videoWidth;
+    const h = v.videoHeight;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    const sc = document.createElement('canvas');
+    sc.width = Math.max(2, Math.round(w / 5));
+    sc.height = Math.max(2, Math.round(h / 5));
+    const sctx = sc.getContext('2d');
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+
+    const draw = () => {
+      if (v.readyState < 2) return;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.drawImage(v, 0, 0, w, h);
+      sctx.drawImage(v, 0, 0, sc.width, sc.height);
+      ctx.globalAlpha = 0.45;          // halka smooth
+      ctx.drawImage(sc, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    draw();
+
+    beautyVideo = v;
+    beautyCanvas = c;
+    beautyCtx = ctx;
+    beautySmall = sc;
+    beautySmallCtx = sctx;
+    beautyTimer = setInterval(draw, 33);
+
+    const out = c.captureStream(30);
+    beautyTrack = out.getVideoTracks()[0];
+    try { beautyTrack.contentHint = 'detail'; } catch (e) {}
+    return beautyTrack;
+  } catch (err) {
+    console.warn('Beauty filter start failed:', err);
+    stopBeautyPipeline();
+    return null;
+  }
+}
+
+// Jo track bhejna hai wo chuno (beauty on ho to filter wala, warna asli camera) aur lagao
+async function rebuildLocalTrack() {
+  if (!rawVideoTrack) return;
+  let t = rawVideoTrack;
+  if (beautyOn) {
+    const b = await startBeautyPipeline();
+    if (b) {
+      t = b;
+    } else {
+      beautyOn = false;
+      toast('Beauty filter is phone mein nahi chal paya');
+    }
+  } else {
+    stopBeautyPipeline();
+  }
+  localVideoTrack = t;
+  localVideoEl.srcObject = new MediaStream([t]);
+  localVideoEl.style.transform = camFacing === 'user' ? '' : 'none';
+  localVideoEl.play().catch(() => {});
+  if (videoSending && videoSender) {
+    try { await videoSender.replaceTrack(t); } catch (e) { console.error(e); }
+    tuneVideo();
+  }
+  updateCallUI();
+}
+
 async function startCamera() {
   try {
-    const s = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
-        frameRate: { ideal: 30 }
-      }
-    });
-    localVideoTrack = s.getVideoTracks()[0];
-    try { localVideoTrack.contentHint = 'detail'; } catch (e) {}
-    localVideoEl.srcObject = new MediaStream([localVideoTrack]);
+    rawVideoTrack = await openCamera(camFacing);
     localVideoOn = true;
+    await rebuildLocalTrack();
     updateCallUI();
     return true;
   } catch (err) {
+    rawVideoTrack = null;
+    localVideoOn = false;
     toast('Camera nahi chal paya, permission check karo');
     return false;
   }
+}
+
+async function toggleBeauty() {
+  if (!localVideoOn) return toast('Pehle video chalu karo');
+  beautyOn = !beautyOn;
+  await rebuildLocalTrack();
+  updateCallUI();
+}
+
+function toggleFlash() {
+  if (!localVideoOn) return toast('Pehle video chalu karo');
+  flashOn = !flashOn;
+  updateCallUI();
+}
+
+async function switchCamera() {
+  if (!localVideoOn || !rawVideoTrack) return toast('Pehle video chalu karo');
+  const prev = camFacing;
+  const next = prev === 'user' ? 'environment' : 'user';
+  const old = rawVideoTrack;
+  old.stop(); // kai phones mein dono camera ek saath nahi khulte
+  try {
+    rawVideoTrack = await openCamera(next);
+    camFacing = next;
+  } catch (err) {
+    try {
+      rawVideoTrack = await openCamera(prev);
+      camFacing = prev;
+      toast('Dusra camera nahi chal paya');
+    } catch (e2) {
+      rawVideoTrack = null;
+      await stopCamera();
+      toast('Camera nahi chal paya, dobara video chalu karo');
+      return;
+    }
+  }
+  await rebuildLocalTrack();
 }
 
 async function sendCamera() {
@@ -3547,11 +3772,14 @@ async function stopCamera() {
   videoRequestPending = false;
   clearTimeout(videoRequestTimer);
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
-  if (localVideoTrack) localVideoTrack.stop();
+  if (rawVideoTrack) rawVideoTrack.stop();
+  rawVideoTrack = null;
+  stopBeautyPipeline();
   localVideoTrack = null;
   localVideoEl.srcObject = null;
   localVideoOn = false;
   videoSending = false;
+  flashOn = false;
   swapped = false;
   try { if (videoSender && wasSending) await videoSender.replaceTrack(null); } catch (e) {}
   if (wasSending) sendSignal({ type: 'video-state', on: false });
@@ -3591,9 +3819,11 @@ function cleanupCall(msg) {
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   if (localStream) localStream.getTracks().forEach((t) => t.stop());
-  if (localVideoTrack) localVideoTrack.stop();
+  if (rawVideoTrack) rawVideoTrack.stop();
+  stopBeautyPipeline();
   localStream = null;
   localVideoTrack = null;
+  rawVideoTrack = null;
   videoSender = null;
   localVideoOn = false;
   videoSending = false;
@@ -3602,6 +3832,10 @@ function cleanupCall(msg) {
   swapped = false;
   micOn = true;
   speakerOn = false;
+  beautyOn = false;
+  flashOn = false;
+  camFacing = 'user';
+  localVideoEl.style.transform = '';
   pendingCandidates = [];
   incomingCall = null;
   callPeerId = null;
