@@ -265,6 +265,54 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .msg a.chat-link { color: #1a73e8; text-decoration: underline; word-break: break-all; }
 .msg.mine a.chat-link { color: #8ecbff; }
 
+/* Upload ka percentage (WhatsApp jaisa) */
+.msg.uploading .bubble { opacity: 0.9; min-width: 150px; }
+.up-bar { height: 4px; background: rgba(255,255,255,0.35); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.up-bar > div { height: 100%; width: 0; background: #34c759; transition: width 0.15s; }
+.up-pct { font-size: 12px; margin-top: 4px; }
+
+/* Voice message */
+.msg.is-voice { user-select: none; -webkit-user-select: none; }
+.voice { display: flex; align-items: center; gap: 8px; min-width: 190px; }
+.v-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.15);
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.msg.mine .v-play { background: rgba(255,255,255,0.28); color: #fff; }
+.v-play svg { width: 18px; height: 18px; fill: currentColor; }
+.v-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.2);
+  cursor: pointer;
+  overflow: hidden;
+}
+.msg.mine .v-track { background: rgba(255,255,255,0.35); }
+.v-fill { height: 100%; width: 0; background: #764ba2; }
+.msg.mine .v-fill { background: #fff; }
+.v-time { font-size: 11px; min-width: 34px; text-align: right; }
+.v-del {
+  display: block;
+  margin-top: 8px;
+  border: none;
+  background: #d9534f;
+  color: #fff;
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .quoted {
   border-left: 3px solid #764ba2;
   background: rgba(0,0,0,0.08);
@@ -314,6 +362,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 
 .input-row {
+  position: relative;
   display: flex;
   padding: 12px;
   border-top: 1px solid #ddd;
@@ -344,6 +393,37 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   flex-shrink: 0;
 }
 .input-row input[type=file] { display: none; }
+
+/* Mic button + recording ki patti */
+.mic-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.15s, background 0.15s;
+}
+.input-row button.mic-btn.rec-on { background: #d9534f; transform: scale(1.25); }
+.rec-bar {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 64px;
+  background: #fff;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #333;
+  z-index: 2;
+}
+.rec-bar.on { display: flex; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #d9534f; animation: recblink 1s infinite; flex-shrink: 0; }
+@keyframes recblink { 50% { opacity: 0.2; } }
+.rec-time { font-weight: 600; min-width: 38px; }
+.rec-hint { flex: 1; font-size: 12px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-bar.cancel .rec-hint { color: #d9534f; font-weight: 600; }
 
 .overlay {
   display: none;
@@ -736,6 +816,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
     <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
     <symbol id="i-switch" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></symbol>
     <symbol id="i-notes" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
@@ -785,7 +866,13 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     <label for="media-input">&#128206;</label>
     <input type="file" id="media-input" accept="image/*,video/*">
     <input type="text" id="msg-input" placeholder="Type a message">
-    <button onclick="sendMessage()">&#10148;</button>
+    <button id="send-btn" onclick="sendMessage()" style="display:none">&#10148;</button>
+    <button id="mic-btn" class="mic-btn" type="button" title="Dabakar rakho aur bolo"><svg class="ic"><use href="#i-mic"/></svg></button>
+    <div id="rec-bar" class="rec-bar">
+      <span class="rec-dot"></span>
+      <span class="rec-time">0:00</span>
+      <span class="rec-hint">&#8592; Delete ke liye left sarkao</span>
+    </div>
   </div>
 
   <div id="modal" class="overlay">
@@ -826,7 +913,13 @@ body.swiping { user-select: none; -webkit-user-select: none; }
         <label for="secret-media-input">&#128206;</label>
         <input type="file" id="secret-media-input" accept="image/*,video/*">
         <input type="text" id="secret-msg-input" placeholder="Secret message">
-        <button onclick="sendSecretMessage()">&#10148;</button>
+        <button id="secret-send-btn" onclick="sendSecretMessage()" style="display:none">&#10148;</button>
+        <button id="secret-mic-btn" class="mic-btn" type="button" title="Dabakar rakho aur bolo"><svg class="ic"><use href="#i-mic"/></svg></button>
+        <div id="secret-rec-bar" class="rec-bar">
+          <span class="rec-dot"></span>
+          <span class="rec-time">0:00</span>
+          <span class="rec-hint">&#8592; Delete ke liye left sarkao</span>
+        </div>
       </div>
     </div>
   </div>
@@ -881,7 +974,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
   </div>
 
-  <!-- Admin password (points box delete) -->
+  <!-- Admin password (points box / media / voice delete) -->
   <div id="admin-modal" class="overlay">
     <div class="modal-box">
       <h3>Enter admin password to delete</h3>
@@ -1097,7 +1190,9 @@ function flushSecretPending() {
 function queueMessage(isSecret, event, payload) {
   const id = 'pending-' + (++pendingCounter);
   let el;
-  if (event.indexOf('media') !== -1) {
+  if (event.indexOf('voice') !== -1) {
+    el = buildVoiceItem(id, myName, payload.url, payload.type, true, payload.replyTo, null, payload.duration);
+  } else if (event.indexOf('media') !== -1) {
     el = buildMediaItem(id, myName, payload.url, payload.type, true, payload.replyTo, null);
     const dl = el.querySelector('a[download]');
     if (dl) dl.remove();
@@ -1130,6 +1225,7 @@ function sendMessage() {
   if (!text) return;
   sendOrQueue(false, 'chat-message', { message: text, replyTo: replyingTo });
   input.value = '';
+  refreshBtns();
   cancelReply();
   stopTyping();
 }
@@ -1145,6 +1241,7 @@ function updateTypingText() {
 }
 
 msgInput.addEventListener('input', () => {
+  refreshBtns();
   if (!isTyping && socket.connected) { isTyping = true; socket.emit('typing'); }
   clearTimeout(typingTimeout);
   typingTimeout = setTimeout(stopTyping, 1500);
@@ -1162,6 +1259,7 @@ socket.on('typing', ({ name }) => { typingUsers.add(name); updateTypingText(); }
 socket.on('stop-typing', ({ name }) => { typingUsers.delete(name); updateTypingText(); });
 
 secretMsgInput.addEventListener('input', () => {
+  refreshBtns();
   if (!secretIsTyping && socket.connected) { secretIsTyping = true; socket.emit('secret-typing'); }
   clearTimeout(secretTypingTimeout);
   secretTypingTimeout = setTimeout(stopSecretTyping, 1500);
@@ -1183,6 +1281,19 @@ socket.on('secret-stop-typing', ({ name }) => {
   secretTypingUsers.delete(name);
   renderTyping(secretTypingLine, secretTypingUsers);
 });
+
+/* Likhna shuru karo to send ka teer, khaali ho to mic ka button */
+function refreshBtns() {
+  [
+    [msgInput, 'send-btn', 'mic-btn', false],
+    [secretMsgInput, 'secret-send-btn', 'secret-mic-btn', true]
+  ].forEach(([inp, sendId, micId, sec]) => {
+    const editing = !!editingWrap && (!!editingWrap.closest('#history-list') === sec);
+    const showSend = inp.value.trim().length > 0 || editing;
+    document.getElementById(sendId).style.display = showSend ? '' : 'none';
+    document.getElementById(micId).style.display = showSend ? 'none' : '';
+  });
+}
 
 function startReply(id, name, preview) {
   replyingTo = { id, name, preview };
@@ -1318,10 +1429,25 @@ function applyHeart(container, id, name, on) {
 socket.on('heart', ({ id, name, on }) => applyHeart(messagesBox, id, name, on));
 socket.on('secret-heart', ({ id, name, on }) => applyHeart(historyList, id, name, on));
 
-/* ---------- Media upload: seedha phone se Backblaze ---------- */
-async function uploadFile(file, isSecret) {
+/* ---------- Media upload: seedha phone se Backblaze (main account), percentage ke saath ---------- */
+function putWithProgress(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', url);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => ((xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('put')));
+    xhr.onerror = () => reject(new Error('put'));
+    xhr.send(file);
+  });
+}
+
+async function uploadFile(file, isSecret, onProgress) {
   if (file.size > 100 * 1024 * 1024) throw new Error('too-big');
-  toast('Uploading...');
+  const report = onProgress || (() => {});
+  report(0);
 
   try {
     const pres = await fetch('/presign-upload', {
@@ -1332,24 +1458,40 @@ async function uploadFile(file, isSecret) {
     if (!pres.ok) throw new Error('presign');
     const p = await pres.json();
 
-    const put = await fetch(p.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type },
-      body: file
-    });
-    if (!put.ok) throw new Error('put');
-
+    await putWithProgress(p.uploadUrl, file, report);
+    report(100);
     return { url: p.url, type: file.type };
   } catch (err) {
     console.warn('Direct upload failed, using server:', err);
     toast('Seedha upload nahi chala, server se bhej raha hoon');
+    report(0);
     const formData = new FormData();
     formData.append('file', file);
     const res = await fetch('/upload' + (isSecret ? '?secret=1' : ''), { method: 'POST', body: formData });
     const result = await res.json();
     if (!result.url) throw new Error('upload');
+    report(100);
     return result;
   }
+}
+
+/* Upload ke dauran chat mein dikhne wala percentage bubble */
+function makeUploadBubble(isSecret, fileName) {
+  const el = document.createElement('div');
+  el.className = 'msg mine uploading';
+  el.innerHTML =
+    '<div class="bubble">\uD83D\uDCCE ' + escapeHtml(fileName || 'File') +
+    '<div class="up-bar"><div></div></div><div class="up-pct">0%</div></div>';
+  const box = isSecret ? historyList : messagesBox;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+  return {
+    set(p) {
+      el.querySelector('.up-bar > div').style.width = p + '%';
+      el.querySelector('.up-pct').innerText = p + '%';
+    },
+    remove() { el.remove(); }
+  };
 }
 
 function uploadErrorText(err) {
@@ -1365,11 +1507,14 @@ msgInput.addEventListener('keypress', (e) => {
 document.getElementById('media-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  const bar = makeUploadBubble(false, file.name);
   try {
-    const result = await uploadFile(file, false);
+    const result = await uploadFile(file, false, (p) => bar.set(p));
+    bar.remove();
     sendOrQueue(false, 'media-message', { url: result.url, type: result.type, replyTo: replyingTo });
     cancelReply();
   } catch (err) {
+    bar.remove();
     alert(uploadErrorText(err));
   }
   e.target.value = '';
@@ -1386,6 +1531,17 @@ socket.on('media-message', ({ id, name, url, type, replyTo }) => {
   typingUsers.delete(name);
   updateTypingText();
   addMediaMessage(id, name, url, type, name === myName, replyTo);
+});
+
+socket.on('voice-message', ({ id, name, url, type, duration, replyTo }) => {
+  typingUsers.delete(name);
+  updateTypingText();
+  messagesBox.appendChild(buildVoiceItem(id, name, url, type, name === myName, replyTo, null, duration));
+  scrollDown();
+});
+
+socket.on('voice-deleted', ({ id }) => {
+  removeById(messagesBox, id);
 });
 
 socket.on('system-message', (text) => {
@@ -1527,6 +1683,139 @@ function buildMediaItem(id, name, url, type, mine, replyTo, ts) {
   return wrap;
 }
 
+/* ---------- Voice message (play + delete) ---------- */
+let currentVoice = null;
+
+function fmtDur(s) {
+  s = Math.max(0, Math.round(s || 0));
+  return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+}
+
+function buildVoiceItem(id, name, url, type, mine, replyTo, ts, duration) {
+  const dur = Number(duration) || 0;
+  const wrap = document.createElement('div');
+  wrap.className = 'msg is-voice' + (mine ? ' mine' : '');
+  wrap.setAttribute('data-id', id);
+  wrap.dataset.url = url;
+  wrap._reply = { id, name, preview: '\uD83C\uDFA4 Voice message' };
+  wrap.innerHTML =
+    '<div class="sender">' + (mine ? '' : escapeHtml(name)) + '</div>' +
+    (ts ? '<div class="time">' + escapeHtml(new Date(ts).toLocaleString()) + '</div>' : '') +
+    '<div class="bubble">' + buildQuotedHtml(replyTo) +
+    '<div class="voice">' +
+    '<button type="button" class="v-play"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></button>' +
+    '<div class="v-track"><div class="v-fill"></div></div>' +
+    '<span class="v-time">' + fmtDur(dur) + '</span>' +
+    '</div></div>';
+  setupVoicePlayer(wrap, url, dur);
+  return wrap;
+}
+
+function setupVoicePlayer(wrap, url, dur) {
+  const btn = wrap.querySelector('.v-play');
+  const fill = wrap.querySelector('.v-fill');
+  const track = wrap.querySelector('.v-track');
+  const timeEl = wrap.querySelector('.v-time');
+  let audio = null;
+
+  const setPlayIcon = (playing) => {
+    btn.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
+  };
+  const total = () => (audio && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : dur);
+  const reset = () => {
+    fill.style.width = '0';
+    timeEl.innerText = fmtDur(dur);
+    setPlayIcon(false);
+  };
+
+  function ensure() {
+    if (audio) return audio;
+    audio = new Audio();
+    audio.preload = 'none';
+    audio.src = url;
+    audio.addEventListener('timeupdate', () => {
+      const t = total();
+      if (t) fill.style.width = Math.min(100, (audio.currentTime / t) * 100) + '%';
+      timeEl.innerText = fmtDur(audio.currentTime);
+    });
+    audio.addEventListener('ended', () => {
+      reset();
+      if (currentVoice && currentVoice.audio === audio) currentVoice = null;
+    });
+    audio.addEventListener('play', () => setPlayIcon(true));
+    audio.addEventListener('pause', () => setPlayIcon(false));
+    audio.addEventListener('error', () => { toast('Voice load nahi hui'); reset(); });
+    return audio;
+  }
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const a = ensure();
+    if (!a.paused) { a.pause(); return; }
+    if (currentVoice && currentVoice.audio !== a) currentVoice.audio.pause();
+    currentVoice = { audio: a };
+    const p = a.play();
+    if (p && p.catch) p.catch(() => toast('Play nahi ho payi'));
+  });
+
+  track.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const t = total();
+    if (!t) return;
+    const a = ensure();
+    const r = track.getBoundingClientRect();
+    a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * t;
+  });
+
+  wrap._stopVoice = () => { if (audio) audio.pause(); };
+}
+
+/* Hata ne se pehle awaaz band karo */
+function removeById(container, id) {
+  container.querySelectorAll('[data-id="' + id + '"]').forEach((el) => {
+    if (el._stopVoice) el._stopVoice();
+    el.remove();
+  });
+}
+
+/* Voice ko dabakar rakho: Delete ka button aata hai (admin password lagta hai) */
+let voiceHoldTimer = null;
+
+function attachVoiceHold(container) {
+  container.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.msg.is-voice');
+    if (!el || e.target.closest('button')) return;
+    clearTimeout(voiceHoldTimer);
+    voiceHoldTimer = setTimeout(() => toggleVoiceDelete(el), 600);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach((ev) => {
+    container.addEventListener(ev, () => clearTimeout(voiceHoldTimer));
+  });
+  container.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.msg.is-voice')) e.preventDefault();
+  });
+}
+attachVoiceHold(messagesBox);
+attachVoiceHold(historyList);
+
+function toggleVoiceDelete(el) {
+  const id = el.getAttribute('data-id') || '';
+  if (id.indexOf('pending-') === 0 || id.indexOf('local-') === 0) return;
+  suppressTapUntil = Date.now() + 800;
+  const had = el.querySelector('.v-del');
+  document.querySelectorAll('.v-del').forEach((b) => b.remove());
+  if (had) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'v-del';
+  b.innerText = 'Delete';
+  b.onclick = (ev) => {
+    ev.stopPropagation();
+    openAdminVoice(el);
+  };
+  el.querySelector('.bubble').appendChild(b);
+}
+
 let editHoldTimer = null;
 let editingWrap = null;
 
@@ -1558,12 +1847,14 @@ function startEdit(el) {
   el.classList.add('editing');
   const input = isSecret ? secretMsgInput : msgInput;
   input.value = textEl.innerText;
+  refreshBtns();
   input.focus();
 }
 
 function cancelEdit() {
   if (editingWrap) editingWrap.classList.remove('editing');
   editingWrap = null;
+  refreshBtns();
 }
 
 function trySubmitEdit(input) {
@@ -1575,6 +1866,7 @@ function trySubmitEdit(input) {
   const newText = input.value.trim();
   cancelEdit();
   input.value = '';
+  refreshBtns();
   if (newText && newText !== oldText) {
     socket.emit(isSecret ? 'edit-secret-message' : 'edit-message', {
       id: wrap.getAttribute('data-id'),
@@ -1697,6 +1989,7 @@ socket.on('history', (items) => {
   if (wasOpen && editingWrap && historyList.contains(editingWrap)) {
     cancelEdit();
     secretMsgInput.value = '';
+    refreshBtns();
   }
 
   historyList.innerHTML = '';
@@ -1722,6 +2015,7 @@ socket.on('history', (items) => {
   historyPanel.style.display = 'flex';
   historyList.scrollTop = historyList.scrollHeight;
   if (!wasOpen) secretMsgInput.focus();
+  refreshBtns();
 
   // Notes button ka laal nishan (pending requests) ke liye
   socket.emit('points-get');
@@ -1802,18 +2096,23 @@ socket.on('secret-notice', ({ text }) => {
   if (secretIsOpen()) addNotice(historyList, text);
 });
 
-/* Kisi ne apni media delete ki */
+/* Media ya voice delete hui (admin ne) */
 socket.on('secret-media-deleted', ({ id }) => {
-  historyList.querySelectorAll('[data-id="' + id + '"]').forEach((el) => el.remove());
+  removeById(historyList, id);
   mediaGrid.querySelectorAll('[data-id="' + id + '"]').forEach((el) => el.remove());
   if (selected.has(id)) { selected.delete(id); updateSelBar(); }
 });
 
 function buildSecretEl(m) {
   const mine = m.name === myName;
-  const el = (m.kind === 'media' && m.url)
-    ? buildMediaItem(m.id, m.name, m.url, m.type, mine, m.replyTo, m.ts)
-    : buildTextItem(m.id, m.name, m.message || '', mine, m.replyTo, m.ts, !!m.edited);
+  let el;
+  if (m.kind === 'voice' && m.url) {
+    el = buildVoiceItem(m.id, m.name, m.url, m.type, mine, m.replyTo, m.ts, m.duration);
+  } else if (m.kind === 'media' && m.url) {
+    el = buildMediaItem(m.id, m.name, m.url, m.type, mine, m.replyTo, m.ts);
+  } else {
+    el = buildTextItem(m.id, m.name, m.message || '', mine, m.replyTo, m.ts, !!m.edited);
+  }
   if (Array.isArray(m.hearts) && m.hearts.length) {
     el._hearts = new Set(m.hearts);
     renderHearts(el);
@@ -1845,6 +2144,7 @@ function sendSecretMessage() {
   if (!text) return;
   sendOrQueue(true, 'secret-message', { message: text, replyTo: secretReplyingTo });
   secretMsgInput.value = '';
+  refreshBtns();
   cancelSecretReply();
   stopSecretTyping();
 }
@@ -1856,11 +2156,14 @@ secretMsgInput.addEventListener('keypress', (e) => {
 document.getElementById('secret-media-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  const bar = makeUploadBubble(true, file.name);
   try {
-    const result = await uploadFile(file, true);
+    const result = await uploadFile(file, true, (p) => bar.set(p));
+    bar.remove();
     sendOrQueue(true, 'secret-media-message', { url: result.url, type: result.type, replyTo: secretReplyingTo });
     cancelSecretReply();
   } catch (err) {
+    bar.remove();
     alert(uploadErrorText(err));
   }
   e.target.value = '';
@@ -1906,8 +2209,10 @@ function closeHistory() {
   stopSecretTyping();
   cancelEdit();
   secretMsgInput.value = '';
+  refreshBtns();
   closeMedia();
   notesClose();
+  closeAdmin();
   notesUsers = [];
   notesRequests = [];
   notesList = [];
@@ -1989,16 +2294,23 @@ function clearSelection() {
   setSelectMode(false);
 }
 
+/* Delete dabane par admin password poochta hai; sahi ho to sab jagah se hat jati hai */
+let mediaDeleteIds = null;
+let voiceDelete = null;
+
 function deleteSelectedMedia() {
   if (!selected.size) return;
-  if (!confirm('Chuni hui media delete karein? Ye sabke liye hat jayegi.')) return;
-  selected.forEach((id) => socket.emit('delete-secret-media', { id }));
-  setSelectMode(false);
+  mediaDeleteIds = Array.from(selected);
+  voiceDelete = null;
+  adminTarget = null;
+  document.getElementById('admin-error').innerText = '';
+  adminInput.value = '';
+  adminModal.style.display = 'flex';
+  adminInput.focus();
 }
 
-/* Apni media ko dabakar rakhne par chunne ka mode: sirf bhejne wale ki media chuni ja sakti hai */
+/* Koi bhi media dabakar rakhne se chun sakte hain (delete ke liye admin password lagta hai) */
 function attachMediaGesture(cell, link, m) {
-  if (m.name !== myName) return;
   let t = null;
   let fired = false;
   cell.addEventListener('pointerdown', () => {
@@ -2337,9 +2649,25 @@ function dismissRequest(id) {
   renderNotes();
 }
 
-/* Admin password (points box delete) */
+/* Admin password (points box / media / voice delete) */
 function openAdmin(name) {
   adminTarget = name;
+  mediaDeleteIds = null;
+  voiceDelete = null;
+  document.getElementById('admin-error').innerText = '';
+  adminInput.value = '';
+  adminModal.style.display = 'flex';
+  adminInput.focus();
+}
+
+function openAdminVoice(el) {
+  voiceDelete = {
+    id: el.getAttribute('data-id'),
+    url: el.dataset.url,
+    secret: !!el.closest('#history-list')
+  };
+  mediaDeleteIds = null;
+  adminTarget = null;
   document.getElementById('admin-error').innerText = '';
   adminInput.value = '';
   adminModal.style.display = 'flex';
@@ -2349,21 +2677,46 @@ function openAdmin(name) {
 function closeAdmin() {
   adminModal.style.display = 'none';
   adminTarget = null;
+  mediaDeleteIds = null;
+  voiceDelete = null;
   adminInput.value = '';
 }
 
 function submitAdmin() {
-  if (!adminTarget) return;
   if (!adminInput.value) {
     document.getElementById('admin-error').innerText = 'Password likho';
     return;
   }
+  if (mediaDeleteIds) {
+    socket.emit('delete-secret-media', { ids: mediaDeleteIds, password: adminInput.value });
+    return;
+  }
+  if (voiceDelete) {
+    socket.emit('delete-voice', {
+      id: voiceDelete.id,
+      url: voiceDelete.url,
+      secret: voiceDelete.secret,
+      password: adminInput.value
+    });
+    return;
+  }
+  if (!adminTarget) return;
   socket.emit('points-delete-user', { name: adminTarget, password: adminInput.value });
 }
 
 document.getElementById('admin-ok').addEventListener('click', submitAdmin);
 document.getElementById('admin-cancel').addEventListener('click', closeAdmin);
 adminInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') submitAdmin(); });
+
+/* Media / voice delete ho gayi: box band karo */
+socket.on('admin-ok', () => {
+  if (mediaDeleteIds || voiceDelete) {
+    const wasMedia = !!mediaDeleteIds;
+    closeAdmin();
+    if (wasMedia) setSelectMode(false);
+    toast('Delete ho gaya');
+  }
+});
 
 /* Ek user ki history */
 function openPointHistory(name) {
@@ -2563,6 +2916,164 @@ socket.on('admin-error', (text) => {
   if (adminModal.style.display === 'flex') document.getElementById('admin-error').innerText = text;
   else toast(text);
 });
+
+/* ---------- Voice recorder (mic button: dabakar rakho, chhodo to send, left sarkao to delete) ---------- */
+const REC_MAX_MS = 60000;
+const REC_CANCEL_PX = 70;
+let rec = null;
+
+function pickRecMime() {
+  if (typeof MediaRecorder === 'undefined') return null;
+  const list = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+  if (typeof MediaRecorder.isTypeSupported === 'function') {
+    for (const m of list) if (MediaRecorder.isTypeSupported(m)) return m;
+  }
+  return '';
+}
+
+function setupMic(btnId, barId, isSecret) {
+  const btn = document.getElementById(btnId);
+  const bar = document.getElementById(barId);
+
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  btn.addEventListener('pointerdown', (e) => {
+    if (rec) return;
+    e.preventDefault();
+    if (callState !== 'idle') return toast('Call ke dauran voice nahi bhej sakte');
+    if (!socket.connected) return toast('Network nahi hai');
+    if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined') {
+      return toast('Is browser mein voice record nahi hoti');
+    }
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    rec = {
+      isSecret, btn, bar,
+      pid: e.pointerId,
+      startX: e.clientX,
+      released: false,
+      cancelled: false,
+      ready: false,
+      done: false,
+      chunks: [],
+      mime: 'audio/webm',
+      startedAt: 0,
+      tick: null,
+      stopTimer: null,
+      stream: null,
+      recorder: null
+    };
+    startRecording(rec);
+  });
+
+  btn.addEventListener('pointermove', (e) => {
+    if (!rec || rec.btn !== btn || e.pointerId !== rec.pid) return;
+    const c = (e.clientX - rec.startX) < -REC_CANCEL_PX;
+    if (c !== rec.cancelled) {
+      rec.cancelled = c;
+      rec.bar.classList.toggle('cancel', c);
+      rec.bar.querySelector('.rec-hint').innerHTML = c
+        ? 'Chhodo to delete ho jayegi'
+        : '&#8592; Delete ke liye left sarkao';
+    }
+  });
+
+  const release = (e, forceCancel) => {
+    if (!rec || rec.btn !== btn || e.pointerId !== rec.pid) return;
+    rec.released = true;
+    if (forceCancel) rec.cancelled = true;
+    if (rec.ready) stopRecorder(rec);
+  };
+  btn.addEventListener('pointerup', (e) => release(e, false));
+  btn.addEventListener('pointercancel', (e) => release(e, true));
+}
+
+async function startRecording(r) {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (r.released) {
+      // Permission box ke chakkar mein ungli hat gayi
+      stream.getTracks().forEach((t) => t.stop());
+      rec = null;
+      toast('Mic allow ho gaya, ab dabakar bolo');
+      return;
+    }
+    r.stream = stream;
+    const mime = pickRecMime();
+    r.recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    r.mime = (r.recorder.mimeType || mime || 'audio/webm').split(';')[0];
+    r.recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) r.chunks.push(ev.data); };
+    r.recorder.onstop = () => onRecStopped(r);
+    r.recorder.start();
+    r.startedAt = Date.now();
+    r.ready = true;
+
+    r.bar.classList.add('on');
+    r.btn.classList.add('rec-on');
+    const timeEl = r.bar.querySelector('.rec-time');
+    timeEl.innerText = '0:00';
+    r.tick = setInterval(() => {
+      timeEl.innerText = fmtDur((Date.now() - r.startedAt) / 1000);
+    }, 200);
+    r.stopTimer = setTimeout(() => stopRecorder(r), REC_MAX_MS);
+    if (navigator.vibrate) navigator.vibrate(30);
+  } catch (err) {
+    console.warn('Mic start failed:', err);
+    if (r.stream) r.stream.getTracks().forEach((t) => t.stop());
+    rec = null;
+    toast('Mic ki permission chahiye');
+  }
+}
+
+function stopRecorder(r) {
+  if (r.done) return;
+  r.done = true;
+  clearInterval(r.tick);
+  clearTimeout(r.stopTimer);
+  try {
+    if (r.recorder && r.recorder.state !== 'inactive') r.recorder.stop();
+    else onRecStopped(r);
+  } catch (err) {
+    onRecStopped(r);
+  }
+}
+
+function onRecStopped(r) {
+  if (rec === r) rec = null;
+  if (r.stream) r.stream.getTracks().forEach((t) => t.stop());
+  r.bar.classList.remove('on', 'cancel');
+  r.bar.querySelector('.rec-hint').innerHTML = '&#8592; Delete ke liye left sarkao';
+  r.btn.classList.remove('rec-on');
+
+  if (r.cancelled) return;
+  const seconds = (Date.now() - r.startedAt) / 1000;
+  if (seconds < 0.7) { toast('Dabakar rakho aur bolo'); return; }
+  const blob = new Blob(r.chunks, { type: r.mime });
+  if (!blob.size) return;
+  sendVoice(r.isSecret, blob, r.mime, Math.min(REC_MAX_MS / 1000, Math.round(seconds)));
+}
+
+async function sendVoice(isSecret, blob, mime, seconds) {
+  const ext = mime.indexOf('mp4') !== -1 ? '.m4a' : (mime.indexOf('ogg') !== -1 ? '.ogg' : '.webm');
+  const file = new File([blob], 'voice' + ext, { type: mime });
+  const bar = makeUploadBubble(isSecret, 'Voice message');
+  try {
+    const result = await uploadFile(file, isSecret, (p) => bar.set(p));
+    bar.remove();
+    sendOrQueue(isSecret, isSecret ? 'secret-voice-message' : 'voice-message', {
+      url: result.url,
+      type: mime,
+      duration: seconds,
+      replyTo: isSecret ? secretReplyingTo : replyingTo
+    });
+    if (isSecret) cancelSecretReply(); else cancelReply();
+  } catch (err) {
+    bar.remove();
+    alert(uploadErrorText(err));
+  }
+}
+
+setupMic('mic-btn', 'rec-bar', false);
+setupMic('secret-mic-btn', 'secret-rec-bar', true);
 
 /* ---------- Call (audio + video) ---------- */
 const callScreen = document.getElementById('call-screen');
@@ -3126,6 +3637,9 @@ function linkify(text) {
     return '<a class="chat-link" href="' + href + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + tail;
   });
 }
+
+// Shuru mein: box khaali hai to mic dikhao, send chhupao
+refreshBtns();
 </script>
 </body>
 </html>
