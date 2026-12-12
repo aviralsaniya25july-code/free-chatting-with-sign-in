@@ -697,19 +697,23 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   border: 2px solid #fff;
   cursor: pointer;
 }
+#local-video { transform: scaleX(-1); }
 #call-info {
   position: absolute;
-  top: 56px;
+  top: 44px;
   left: 0;
   right: 0;
   z-index: 2;
   text-align: center;
   color: white;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.85);
   pointer-events: none;
+  transition: opacity 0.2s;
 }
-#call-name { font-size: 28px; font-weight: 600; }
-#call-status { font-size: 15px; margin-top: 6px; opacity: 0.8; }
+#call-screen.chat-open #call-info { opacity: 0.72; top: 14px; }
+#call-name { font-size: 24px; font-weight: 600; }
+#call-screen.chat-open #call-name { font-size: 17px; }
+#call-status { font-size: 14px; margin-top: 4px; opacity: 0.85; }
 #call-avatar {
   width: 110px;
   height: 110px;
@@ -727,28 +731,28 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 36px;
+  bottom: 24px;
   display: flex;
   justify-content: center;
   gap: 12px;
-  z-index: 4;
+  z-index: 6;
 }
 #call-controls button {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   border: none;
-  background: rgba(255,255,255,0.22);
+  background: rgba(20,20,28,0.55);
   color: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-#call-controls button .ic { width: 25px; height: 25px; }
-#call-controls button.active { background: #fff; color: #1b1b24; }
-#call-controls button.end { background: #ff3b30; color: #fff; }
+#call-controls button .ic { width: 24px; height: 24px; }
+#call-controls button.active { background: rgba(255,255,255,0.88); color: #1b1b24; }
+#call-controls button.end { background: rgba(255,59,48,0.9); color: #fff; }
 .call-chat-badge {
   position: absolute;
   top: -2px;
@@ -765,101 +769,158 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   font-weight: 700;
 }
 
-/* Video call ke andar chat box */
+/* Pura transparent in-call chat box + swipe to reply */
 #call-chat-box {
   display: none;
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 106px;
-  height: 245px;
-  background: rgba(20, 20, 30, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.16);
-  border-radius: 16px;
+  left: 10px;
+  right: 10px;
+  top: 66px;
+  bottom: 88px;
+  background: transparent;
   z-index: 5;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 8px 28px rgba(0,0,0,0.45);
 }
 #call-chat-box.open { display: flex; }
 .cc-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  background: rgba(255,255,255,0.08);
+  padding: 4px 8px;
   color: #fff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 .cc-head button {
   border: none;
-  background: transparent;
+  background: rgba(0,0,0,0.35);
   color: #fff;
-  font-size: 15px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
   cursor: pointer;
-  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #call-chat-msgs {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 10px;
+  overflow-x: hidden;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .cc-empty {
-  color: rgba(255,255,255,0.55);
+  color: rgba(255,255,255,0.78);
   font-size: 12px;
   text-align: center;
   margin: auto 0;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 .cc-msg {
   max-width: 82%;
   padding: 7px 11px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.16);
+  border-radius: 14px;
+  background: rgba(0,0,0,0.32);
   color: #fff;
   font-size: 13px;
   word-break: break-word;
   align-self: flex-start;
+  position: relative;
+  touch-action: pan-y;
+  text-shadow: 0 1px 5px rgba(0,0,0,0.9);
 }
+.cc-msg::before {
+  content: '\21A9';
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: 16px;
+  opacity: var(--cc-swipe, 0);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+.cc-msg.swipe-ready::before { font-weight: bold; }
 .cc-msg.mine {
-  background: #764ba2;
+  background: rgba(118,75,162,0.42);
   align-self: flex-end;
 }
 .cc-msg .cc-sender {
   font-size: 10px;
-  opacity: 0.75;
+  opacity: 0.85;
   margin-bottom: 2px;
 }
-.cc-msg a.chat-link { color: #8ecbff; text-decoration: underline; }
+.cc-quoted {
+  border-left: 2px solid rgba(255,255,255,0.8);
+  background: rgba(0,0,0,0.25);
+  padding: 3px 7px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  opacity: 0.92;
+}
+.cc-quoted .cc-qname { font-weight: 700; }
+.cc-msg a.chat-link { color: #9fd2ff; text-decoration: underline; }
+
+#cc-reply-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  margin: 0 4px 4px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.42);
+  color: #fff;
+  font-size: 12px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+#cc-reply-bar.on { display: flex; }
+#cc-reply-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#cc-reply-bar button {
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .cc-input-row {
   display: flex;
   gap: 6px;
-  padding: 8px;
-  border-top: 1px solid rgba(255,255,255,0.14);
+  padding: 6px 4px 2px;
 }
 .cc-input-row input {
   flex: 1;
   min-width: 0;
   padding: 8px 12px;
   border-radius: 18px;
-  border: none;
-  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(0,0,0,0.32);
   color: #fff;
   font-size: 13px;
   outline: none;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
 }
-.cc-input-row input::placeholder { color: rgba(255,255,255,0.6); }
+.cc-input-row input::placeholder { color: rgba(255,255,255,0.72); }
 .cc-input-row button {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: none;
-  background: #764ba2;
+  background: rgba(118,75,162,0.75);
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -880,12 +941,12 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 #flash-ring.on { display: block; }
 
-/* Video ke tools: beauty, flash, camera badlo (sirf jab apna video chalu ho) */
+/* Video ke tools: beauty, flash, camera badlo (sirf jab apna video chalu ho aur chat band ho) */
 #call-tools {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 106px;
+  bottom: 90px;
   display: none;
   justify-content: center;
   gap: 14px;
@@ -894,19 +955,19 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #call-tools.show { display: flex; }
 #call-tools.chat-open { display: none; }
 #call-tools button {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: none;
-  background: rgba(255,255,255,0.22);
+  background: rgba(20,20,28,0.55);
   color: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-#call-tools button .ic { width: 24px; height: 24px; }
-#call-tools button.active { background: #fff; color: #1b1b24; }
+#call-tools button .ic { width: 22px; height: 22px; }
+#call-tools button.active { background: rgba(255,255,255,0.88); color: #1b1b24; }
 
 #incoming-screen {
   z-index: 40;
@@ -1161,13 +1222,17 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
     <div id="call-avatar"></div>
 
-    <!-- In-call chat box -->
+    <!-- Transparent In-Call Chat Box + Swipe to Reply -->
     <div id="call-chat-box">
       <div class="cc-head">
         <span id="call-chat-title">In-Call Chat</span>
         <button type="button" onclick="toggleCallChat(false)">&#10006;</button>
       </div>
       <div id="call-chat-msgs"></div>
+      <div id="cc-reply-bar">
+        <span id="cc-reply-text"></span>
+        <button type="button" onclick="cancelCallReply()">&#10006;</button>
+      </div>
       <div class="cc-input-row">
         <input type="text" id="call-chat-input" placeholder="Message likho...">
         <button type="button" onclick="sendCallChatMessage()">&#10148;</button>
@@ -1295,7 +1360,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* ---------- Upar ka chhota notification: koi room mein aaya / gaya (normal aur secret dono mein) ---------- */
+/* ---------- Upar ka chhota notification ---------- */
 let bannerTimer = null;
 
 function showBanner(text) {
@@ -1465,7 +1530,6 @@ socket.on('secret-stop-typing', ({ name }) => {
   renderTyping(secretTypingLine, secretTypingUsers);
 });
 
-/* Likhna shuru karo to send ka teer, khaali ho to mic ka button */
 function refreshBtns() {
   [
     [msgInput, 'send-btn', 'mic-btn', false],
@@ -1708,7 +1772,7 @@ socket.on('chat-message', ({ id, name, message, replyTo }) => {
   updateTypingText();
   addTextMessage(id, name, message, name === myName, replyTo);
   if (callState !== 'idle' && !callIsSecret) {
-    appendCallChatMessage(name, message);
+    appendCallChatMessage(id, name, message, replyTo);
   }
 });
 
@@ -1749,7 +1813,6 @@ function addMediaMessage(id, name, url, type, mine, replyTo) {
   scrollDown();
 }
 
-/* Video ka pehla frame */
 const lazyVideos = ('IntersectionObserver' in window)
   ? new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -2257,7 +2320,7 @@ socket.on('secret-message', (m) => {
     historyList.scrollTop = historyList.scrollHeight;
   }
   if (callState !== 'idle' && callIsSecret && m.message) {
-    appendCallChatMessage(m.name, m.message);
+    appendCallChatMessage(m.id, m.name, m.message, m.replyTo);
   }
 });
 
@@ -3252,6 +3315,8 @@ const callChatBox = document.getElementById('call-chat-box');
 const callChatMsgs = document.getElementById('call-chat-msgs');
 const callChatInput = document.getElementById('call-chat-input');
 const callChatBadge = document.getElementById('call-chat-badge');
+const ccReplyBar = document.getElementById('cc-reply-bar');
+const ccReplyText = document.getElementById('cc-reply-text');
 
 let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
 fetch('/ice-config')
@@ -3265,6 +3330,8 @@ let peerName = '';
 let callIsSecret = false;
 let callChatOpen = false;
 let callChatUnread = 0;
+let callReplyingTo = null;
+let ccSw = null;
 let incomingCall = null;
 let pc = null;
 let localStream = null;
@@ -3278,7 +3345,7 @@ let procCanvas = null;
 let procCtx = null;
 let procSmall = null;
 let procSmallCtx = null;
-let procTimer = null;
+let procRaf = null;
 let procTrack = null;
 let videoSender = null;
 let localVideoOn = false;
@@ -3313,18 +3380,36 @@ function setIcon(btnId, iconId) {
   if (u) u.setAttribute('href', '#' + iconId);
 }
 
-/* ---------- In-Call Chat Box ---------- */
+/* ---------- Transparent In-Call Chat Box + Swipe to Reply ---------- */
+function startCallReply(r) {
+  if (!r) return;
+  callReplyingTo = { id: r.id, name: r.name, preview: r.preview };
+  ccReplyText.innerText = 'Replying to ' + r.name + ': ' + r.preview;
+  ccReplyBar.classList.add('on');
+  callChatInput.focus();
+}
+
+function cancelCallReply() {
+  callReplyingTo = null;
+  ccReplyBar.classList.remove('on');
+}
+
 function resetCallChat() {
   callChatOpen = false;
   callChatUnread = 0;
+  callReplyingTo = null;
+  ccSw = null;
+  ccReplyBar.classList.remove('on');
   callChatBox.classList.remove('open');
-  callChatMsgs.innerHTML = '<div class="cc-empty">Call ke dauran yahan baat karein...</div>';
+  callScreen.classList.remove('chat-open');
+  callChatMsgs.innerHTML = '<div class="cc-empty">Call ke dauran yahan baat karein (reply ke liye right swipe karein)...</div>';
   callChatInput.value = '';
   updateCallChatUI();
 }
 
 function updateCallChatUI() {
   callChatBox.classList.toggle('open', callChatOpen);
+  callScreen.classList.toggle('chat-open', callChatOpen);
   document.getElementById('call-chat-btn').classList.toggle('active', callChatOpen);
   document.getElementById('call-tools').classList.toggle('chat-open', callChatOpen);
   callChatBadge.innerText = callChatUnread;
@@ -3336,7 +3421,10 @@ function toggleCallChat(force) {
   if (callChatOpen) {
     callChatUnread = 0;
     document.getElementById('call-chat-title').innerText = callIsSecret ? '\uD83D\uDD12 Secret Call Chat' : 'Call Chat';
+  } else {
+    cancelCallReply();
   }
+  layoutVideos();
   updateCallChatUI();
   if (callChatOpen) {
     callChatMsgs.scrollTop = callChatMsgs.scrollHeight;
@@ -3344,17 +3432,26 @@ function toggleCallChat(force) {
   }
 }
 
-function appendCallChatMessage(sender, text) {
+function appendCallChatMessage(id, sender, text, replyTo) {
   if (!text) return;
   const empty = callChatMsgs.querySelector('.cc-empty');
   if (empty) empty.remove();
 
   const mine = sender === myName;
+  const preview = text.length > 45 ? text.slice(0, 45) + '...' : text;
   const item = document.createElement('div');
   item.className = 'cc-msg' + (mine ? ' mine' : '');
+  item._reply = { id: id || ('cc-' + (++pendingCounter)), name: sender, preview };
+
+  const quoteHtml = replyTo
+    ? '<div class="cc-quoted"><div class="cc-qname">' + escapeHtml(replyTo.name) + '</div><div>' + escapeHtml(replyTo.preview) + '</div></div>'
+    : '';
+
   item.innerHTML =
     (mine ? '' : '<div class="cc-sender">' + escapeHtml(sender) + '</div>') +
+    quoteHtml +
     '<div>' + linkify(text) + '</div>';
+
   callChatMsgs.appendChild(item);
   callChatMsgs.scrollTop = callChatMsgs.scrollHeight;
 
@@ -3364,14 +3461,57 @@ function appendCallChatMessage(sender, text) {
   }
 }
 
+/* Call chat message par right swipe to reply */
+callChatMsgs.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.cc-msg');
+  if (!el || !el._reply || e.target.closest('a, button')) return;
+  ccSw = { el, id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, active: false };
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!ccSw || e.pointerId !== ccSw.id) return;
+  const dx = e.clientX - ccSw.startX;
+  const dy = e.clientY - ccSw.startY;
+  if (!ccSw.active) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { ccSw = null; return; }
+    if (dx > 10 && dx > Math.abs(dy)) {
+      ccSw.active = true;
+      document.body.classList.add('swiping');
+    } else {
+      return;
+    }
+  }
+  const move = Math.max(0, Math.min(dx, 52));
+  ccSw.dx = dx;
+  ccSw.el.style.transition = 'none';
+  ccSw.el.style.transform = 'translateX(' + move + 'px)';
+  ccSw.el.style.setProperty('--cc-swipe', Math.min(1, move / 38));
+  ccSw.el.classList.toggle('swipe-ready', dx >= 38);
+});
+
+function endCallChatSwipe(e) {
+  if (!ccSw || e.pointerId !== ccSw.id) return;
+  const s = ccSw;
+  ccSw = null;
+  document.body.classList.remove('swiping');
+  s.el.style.transition = 'transform 0.2s';
+  s.el.style.transform = '';
+  s.el.style.setProperty('--cc-swipe', 0);
+  s.el.classList.remove('swipe-ready');
+  if (s.active && s.dx >= 38) startCallReply(s.el._reply);
+}
+window.addEventListener('pointerup', endCallChatSwipe);
+window.addEventListener('pointercancel', endCallChatSwipe);
+
 function sendCallChatMessage() {
   const text = callChatInput.value.trim();
   if (!text) return;
   sendOrQueue(callIsSecret, callIsSecret ? 'secret-message' : 'chat-message', {
     message: text,
-    replyTo: null
+    replyTo: callReplyingTo
   });
   callChatInput.value = '';
+  cancelCallReply();
 }
 
 callChatInput.addEventListener('keypress', (e) => {
@@ -3425,7 +3565,14 @@ function setVideoBox(el, on, big) {
   el.classList.toggle('show', on);
 }
 
+/* Chat box khula ho to sirf saamne wale ki video (#remote-video) dikhegi, apni self-view chhup jayegi */
 function layoutVideos() {
+  if (callChatOpen) {
+    setVideoBox(remoteVideo, remoteVideoOn, true);
+    setVideoBox(localVideoEl, false, false);
+    document.getElementById('call-avatar').style.display = remoteVideoOn ? 'none' : 'flex';
+    return;
+  }
   const both = localVideoOn && remoteVideoOn;
   const bigIsLocal = both ? swapped : localVideoOn;
   setVideoBox(remoteVideo, remoteVideoOn, !bigIsLocal);
@@ -3435,7 +3582,7 @@ function layoutVideos() {
 
 [remoteVideo, localVideoEl].forEach((el) => {
   el.addEventListener('click', () => {
-    if (localVideoOn && remoteVideoOn && el.classList.contains('cv-small')) {
+    if (!callChatOpen && localVideoOn && remoteVideoOn && el.classList.contains('cv-small')) {
       swapped = !swapped;
       layoutVideos();
     }
@@ -3449,7 +3596,7 @@ function updateCallUI() {
   setIcon('speaker-btn', 'i-speaker');
   document.getElementById('speaker-btn').classList.toggle('active', speakerOn);
   document.getElementById('video-btn').classList.toggle('active', localVideoOn);
-  document.getElementById('call-tools').classList.toggle('show', localVideoOn);
+  document.getElementById('call-tools').classList.toggle('show', localVideoOn && !callChatOpen);
   document.getElementById('flash-ring').classList.toggle('on', flashOn && localVideoOn);
   document.getElementById('beauty-btn').classList.toggle('active', beautyOn);
   document.getElementById('flash-btn').classList.toggle('active', flashOn);
@@ -3760,24 +3907,24 @@ async function toggleVideo() {
   }, 20000);
 }
 
-/* ---------- Camera, Front Mirror Share, Beauty Filter, Flash, Camera Flip ---------- */
+/* ---------- High-Quality Camera, Front Mirror Share, Beauty Filter, Flash, Camera Flip ---------- */
 
 async function openCamera(facing) {
   const s = await navigator.mediaDevices.getUserMedia({
     video: {
       facingMode: { ideal: facing },
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      frameRate: { ideal: 30 }
+      width: { ideal: 1280, min: 640 },
+      height: { ideal: 720, min: 480 },
+      frameRate: { ideal: 30, min: 24 }
     }
   });
   const t = s.getVideoTracks()[0];
-  try { t.contentHint = 'detail'; } catch (e) {}
+  try { t.contentHint = 'motion'; } catch (e) {}
   return t;
 }
 
 function stopVideoPipeline() {
-  if (procTimer) { clearInterval(procTimer); procTimer = null; }
+  if (procRaf) { cancelAnimationFrame(procRaf); procRaf = null; }
   if (procTrack) { try { procTrack.stop(); } catch (e) {} procTrack = null; }
   if (procVideo) {
     try { procVideo.pause(); } catch (e) {}
@@ -3791,8 +3938,7 @@ function stopVideoPipeline() {
   procSmallCtx = null;
 }
 
-/* Front camera ke liye video ko pehle hi mirror (horizontal flip) karta hai aur beauty filter
-   lagata hai, taaki aapko aur saamne wale dono ko bilkul phone ke front camera jaisa mirror video dikhe */
+/* Fast, full-resolution mirror + optional beauty pipeline without heavy extra passes */
 async function startVideoPipeline({ mirror, beauty }) {
   if (!rawVideoTrack) return null;
   stopVideoPipeline();
@@ -3822,47 +3968,57 @@ async function startVideoPipeline({ mirror, beauty }) {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
-    const ctx = c.getContext('2d');
-    const sc = document.createElement('canvas');
-    sc.width = Math.max(2, Math.round(w / 5));
-    sc.height = Math.max(2, Math.round(h / 5));
-    const sctx = sc.getContext('2d');
-    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    const ctx = c.getContext('2d', { alpha: false, desynchronized: true });
 
-    const draw = () => {
+    let sc = null;
+    let sctx = null;
+    if (beauty) {
+      sc = document.createElement('canvas');
+      sc.width = Math.max(2, Math.round(w / 4));
+      sc.height = Math.max(2, Math.round(h / 4));
+      sctx = sc.getContext('2d', { alpha: false });
+    }
+
+    let lastFrameTime = 0;
+    const minFrameGap = 1000 / 30;
+
+    const draw = (now) => {
+      procRaf = requestAnimationFrame(draw);
       if (v.readyState < 2) return;
-      ctx.save();
+      if (now && lastFrameTime && now - lastFrameTime < minFrameGap * 0.8) return;
+      lastFrameTime = now || performance.now();
+
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       if (mirror) {
-        ctx.translate(w, 0);
-        ctx.scale(-1, 1);
+        ctx.setTransform(-1, 0, 0, 1, w, 0);
+      } else {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
       ctx.drawImage(v, 0, 0, w, h);
 
-      if (beauty) {
+      if (beauty && sctx && sc) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         sctx.drawImage(v, 0, 0, sc.width, sc.height);
-        ctx.globalAlpha = 0.45;          // halka smooth
+        ctx.globalAlpha = 0.35;
         ctx.drawImage(sc, 0, 0, w, h);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
+        ctx.fillStyle = 'rgb(16,12,10)';
         ctx.fillRect(0, 0, w, h);
       }
-      ctx.restore();
     };
-    draw();
+    draw(performance.now());
 
     procVideo = v;
     procCanvas = c;
     procCtx = ctx;
     procSmall = sc;
     procSmallCtx = sctx;
-    procTimer = setInterval(draw, 33);
 
     const out = c.captureStream(30);
     procTrack = out.getVideoTracks()[0];
-    try { procTrack.contentHint = 'detail'; } catch (e) {}
+    try { procTrack.contentHint = 'motion'; } catch (e) {}
     return procTrack;
   } catch (err) {
     console.warn('Video pipeline start failed:', err);
@@ -3895,7 +4051,6 @@ async function rebuildLocalTrack() {
 
   localVideoTrack = t;
   localVideoEl.srcObject = new MediaStream([t]);
-  // Agar stream canvas se pehle hi mirror ho chuki hai to CSS flip nahi lagana, warna fallback mirror lagao
   localVideoEl.style.transform = (shouldMirror && !mirroredInStream) ? 'scaleX(-1)' : 'none';
   localVideoEl.play().catch(() => {});
 
@@ -4002,8 +4157,8 @@ async function tuneVideo() {
     });
     const p = videoSender.getParameters();
     if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-    p.encodings[0].maxBitrate = 2500000;
-    p.encodings[0].scaleResolutionDownBy = (bw && bw < 900000) ? 1.5 : 1;
+    p.encodings[0].maxBitrate = 4500000;
+    p.encodings[0].scaleResolutionDownBy = (bw && bw < 700000) ? 1.25 : 1;
     await videoSender.setParameters(p);
   } catch (e) {}
 }
