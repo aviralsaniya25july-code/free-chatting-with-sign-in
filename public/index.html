@@ -71,7 +71,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #room-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #header-actions { display: flex; align-items: center; gap: 8px; }
 
-/* Header ke sabhi gol buttons ek jaise */
 .hbtn {
   width: 34px;
   height: 34px;
@@ -92,7 +91,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #perm-btn { display: none; }
 #heart-btn { display: none; opacity: 0.85; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
-/* Rooms mein kitne log, chhota laal badge */
 .mem-count {
   position: absolute;
   right: -4px;
@@ -108,7 +106,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   padding: 0 4px;
   font-weight: 600;
 }
-/* Notes button par laal nishan (kuch pending ho to) */
 .req-badge {
   position: absolute;
   right: -4px;
@@ -142,7 +139,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .mem-title { font-size: 12px; color: #888; margin-bottom: 6px; }
 .mem-name { font-size: 14px; padding: 5px 0; border-bottom: 1px solid #eee; }
 
-/* Upar aane wala chhota notification (koi room mein aaya / gaya) */
 #top-banner {
   position: absolute;
   top: 10px;
@@ -205,7 +201,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .hist-empty { text-align: center; color: #999; margin-top: 30px; font-size: 14px; }
 .history-loader { text-align: center; color: #999; font-size: 12px; padding: 6px; }
 
-/* Photo / video ke dibbe (tap karne par load hote hain) */
 .media-box {
   position: relative;
   width: 220px;
@@ -265,13 +260,11 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .msg a.chat-link { color: #1a73e8; text-decoration: underline; word-break: break-all; }
 .msg.mine a.chat-link { color: #8ecbff; }
 
-/* Upload ka percentage (WhatsApp jaisa) */
 .msg.uploading .bubble { opacity: 0.9; min-width: 150px; }
 .up-bar { height: 4px; background: rgba(255,255,255,0.35); border-radius: 2px; margin-top: 6px; overflow: hidden; }
 .up-bar > div { height: 100%; width: 0; background: #34c759; transition: width 0.15s; }
 .up-pct { font-size: 12px; margin-top: 4px; }
 
-/* Voice message */
 .msg.is-voice { user-select: none; -webkit-user-select: none; }
 .voice { display: flex; align-items: center; gap: 8px; min-width: 190px; }
 .v-play {
@@ -394,7 +387,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 .input-row input[type=file] { display: none; }
 
-/* Mic button + recording ki patti */
 .mic-btn {
   touch-action: none;
   user-select: none;
@@ -489,7 +481,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .secret-head .hbtn { background: rgba(255,255,255,0.2); }
 .secret-actions { display: flex; align-items: center; gap: 6px; }
 
-/* Secret media (gallery) */
 #media-panel { z-index: 20; }
 .media-bar {
   display: none;
@@ -545,7 +536,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   cursor: pointer;
 }
 
-/* Notes (points + shared notes) */
 #notes-panel { z-index: 20; }
 .notes-tabs { display: flex; background: #efe6f7; border-bottom: 1px solid #ddd; }
 .notes-tabs button {
@@ -667,7 +657,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #reason-modal { z-index: 25; }
 #admin-modal { z-index: 26; }
 
-/* Call screen (iPhone jaisa) */
+/* Call screen */
 #call-screen {
   z-index: 30;
   background: linear-gradient(180deg, #3a3a4c 0%, #101018 100%);
@@ -697,7 +687,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   border: 2px solid #fff;
   cursor: pointer;
 }
-#local-video { transform: scaleX(-1); }
+#local-video.mirrored { transform: scaleX(-1); }
 #call-info {
   position: absolute;
   top: 44px;
@@ -929,7 +919,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   flex-shrink: 0;
 }
 
-/* Screen ke kinaron par chamakti roshni (front flash), apne chehre par roshni daalne ke liye */
 #flash-ring {
   display: none;
   position: absolute;
@@ -941,7 +930,6 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 #flash-ring.on { display: block; }
 
-/* Video ke tools: beauty, flash, camera badlo (sirf jab apna video chalu ho aur chat band ho) */
 #call-tools {
   position: absolute;
   left: 0;
@@ -1197,7 +1185,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
   </div>
 
-  <!-- Admin password (points box / media / voice delete) -->
+  <!-- Admin password -->
   <div id="admin-modal" class="overlay">
     <div class="modal-box">
       <h3>Enter admin password to delete</h3>
@@ -1214,7 +1202,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   <!-- Call screen -->
   <div id="call-screen" class="overlay">
     <video id="remote-video" class="cv cv-big" autoplay playsinline></video>
-    <video id="local-video" class="cv cv-small" autoplay playsinline muted></video>
+    <video id="local-video" class="cv cv-small mirrored" autoplay playsinline muted></video>
     <div id="flash-ring"></div>
     <div id="call-info">
       <div id="call-name"></div>
@@ -2842,7 +2830,7 @@ function openReason(target, delta) {
   document.getElementById('reason-title').innerText = signText(delta) + ' point: ' + target;
   document.getElementById('reason-note').innerText = delta > 0
     ? 'Kyun ek point badhana hai? Request dusron ko jayegi, koi ek approve kare to point badh jayega.'
-    : 'Kyun ek point ghatana hai? Request dusron ko jayegi, koi ek approve kare to point ghat jayega.';
+    : 'Kyun ek point ghatana hai? Request dusron ko jayegi, koi ek approve kare to point badh jayega.';
   document.getElementById('reason-error').innerText = '';
   reasonInput.value = '';
   reasonModal.style.display = 'flex';
@@ -3335,18 +3323,10 @@ let ccSw = null;
 let incomingCall = null;
 let pc = null;
 let localStream = null;
-let localVideoTrack = null;   // jo track bheja ja raha hai (mirrored / beauty / raw)
-let rawVideoTrack = null;     // asli camera ka track
-let camFacing = 'user';       // 'user' = front camera, 'environment' = back camera
+let localVideoTrack = null;
+let camFacing = 'user';
 let beautyOn = false;
 let flashOn = false;
-let procVideo = null;
-let procCanvas = null;
-let procCtx = null;
-let procSmall = null;
-let procSmallCtx = null;
-let procRaf = null;
-let procTrack = null;
 let videoSender = null;
 let localVideoOn = false;
 let videoSending = false;
@@ -3461,7 +3441,6 @@ function appendCallChatMessage(id, sender, text, replyTo) {
   }
 }
 
-/* Call chat message par right swipe to reply */
 callChatMsgs.addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.cc-msg');
   if (!el || !el._reply || e.target.closest('a, button')) return;
@@ -3565,7 +3544,6 @@ function setVideoBox(el, on, big) {
   el.classList.toggle('show', on);
 }
 
-/* Chat box khula ho to sirf saamne wale ki video (#remote-video) dikhegi, apni self-view chhup jayegi */
 function layoutVideos() {
   if (callChatOpen) {
     setVideoBox(remoteVideo, remoteVideoOn, true);
@@ -3589,8 +3567,14 @@ function layoutVideos() {
   });
 });
 
+function applyBeautyCss() {
+  localVideoEl.style.filter = beautyOn ? 'brightness(1.08) contrast(0.95) saturate(1.12)' : 'none';
+  localVideoEl.classList.toggle('mirrored', camFacing === 'user');
+}
+
 function updateCallUI() {
   layoutVideos();
+  applyBeautyCss();
   setIcon('mute-btn', micOn ? 'i-mic' : 'i-mic-off');
   document.getElementById('mute-btn').classList.toggle('active', !micOn);
   setIcon('speaker-btn', 'i-speaker');
@@ -3907,8 +3891,6 @@ async function toggleVideo() {
   }, 20000);
 }
 
-/* ---------- High-Quality Camera, Front Mirror Share, Beauty Filter, Flash, Camera Flip ---------- */
-
 async function openCamera(facing) {
   const s = await navigator.mediaDevices.getUserMedia({
     video: {
@@ -3923,163 +3905,24 @@ async function openCamera(facing) {
   return t;
 }
 
-function stopVideoPipeline() {
-  if (procRaf) { cancelAnimationFrame(procRaf); procRaf = null; }
-  if (procTrack) { try { procTrack.stop(); } catch (e) {} procTrack = null; }
-  if (procVideo) {
-    try { procVideo.pause(); } catch (e) {}
-    procVideo.srcObject = null;
-    if (procVideo.parentNode) procVideo.parentNode.removeChild(procVideo);
-    procVideo = null;
-  }
-  procCanvas = null;
-  procCtx = null;
-  procSmall = null;
-  procSmallCtx = null;
-}
-
-/* Fast, full-resolution mirror + optional beauty pipeline without heavy extra passes */
-async function startVideoPipeline({ mirror, beauty }) {
-  if (!rawVideoTrack) return null;
-  stopVideoPipeline();
-  try {
-    const v = document.createElement('video');
-    v.muted = true;
-    v.playsInline = true;
-    v.setAttribute('playsinline', '');
-    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
-    document.body.appendChild(v);
-    v.srcObject = new MediaStream([rawVideoTrack]);
-    try { await v.play(); } catch (e) {}
-
-    let tries = 0;
-    while ((!v.videoWidth || !v.videoHeight) && tries < 40) {
-      await new Promise((r) => setTimeout(r, 50));
-      tries++;
-    }
-    if (!v.videoWidth || !v.videoHeight || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
-      v.srcObject = null;
-      if (v.parentNode) v.parentNode.removeChild(v);
-      return null;
-    }
-
-    const w = v.videoWidth;
-    const h = v.videoHeight;
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    const ctx = c.getContext('2d', { alpha: false, desynchronized: true });
-
-    let sc = null;
-    let sctx = null;
-    if (beauty) {
-      sc = document.createElement('canvas');
-      sc.width = Math.max(2, Math.round(w / 4));
-      sc.height = Math.max(2, Math.round(h / 4));
-      sctx = sc.getContext('2d', { alpha: false });
-    }
-
-    let lastFrameTime = 0;
-    const minFrameGap = 1000 / 30;
-
-    const draw = (now) => {
-      procRaf = requestAnimationFrame(draw);
-      if (v.readyState < 2) return;
-      if (now && lastFrameTime && now - lastFrameTime < minFrameGap * 0.8) return;
-      lastFrameTime = now || performance.now();
-
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      if (mirror) {
-        ctx.setTransform(-1, 0, 0, 1, w, 0);
-      } else {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-      }
-      ctx.drawImage(v, 0, 0, w, h);
-
-      if (beauty && sctx && sc) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        sctx.drawImage(v, 0, 0, sc.width, sc.height);
-        ctx.globalAlpha = 0.35;
-        ctx.drawImage(sc, 0, 0, w, h);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = 'rgb(16,12,10)';
-        ctx.fillRect(0, 0, w, h);
-      }
-    };
-    draw(performance.now());
-
-    procVideo = v;
-    procCanvas = c;
-    procCtx = ctx;
-    procSmall = sc;
-    procSmallCtx = sctx;
-
-    const out = c.captureStream(30);
-    procTrack = out.getVideoTracks()[0];
-    try { procTrack.contentHint = 'motion'; } catch (e) {}
-    return procTrack;
-  } catch (err) {
-    console.warn('Video pipeline start failed:', err);
-    stopVideoPipeline();
-    return null;
-  }
-}
-
-async function rebuildLocalTrack() {
-  if (!rawVideoTrack) return;
-  const shouldMirror = camFacing === 'user';
-  let t = rawVideoTrack;
-  let mirroredInStream = false;
-
-  if (shouldMirror || beautyOn) {
-    const processed = await startVideoPipeline({ mirror: shouldMirror, beauty: beautyOn });
-    if (processed) {
-      t = processed;
-      mirroredInStream = shouldMirror;
-    } else {
-      stopVideoPipeline();
-      if (beautyOn) {
-        beautyOn = false;
-        toast('Beauty filter is phone mein nahi chal paya');
-      }
-    }
-  } else {
-    stopVideoPipeline();
-  }
-
-  localVideoTrack = t;
-  localVideoEl.srcObject = new MediaStream([t]);
-  localVideoEl.style.transform = (shouldMirror && !mirroredInStream) ? 'scaleX(-1)' : 'none';
-  localVideoEl.play().catch(() => {});
-
-  if (videoSending && videoSender) {
-    try { await videoSender.replaceTrack(t); } catch (e) { console.error(e); }
-    tuneVideo();
-  }
-  updateCallUI();
-}
-
 async function startCamera() {
   try {
-    rawVideoTrack = await openCamera(camFacing);
+    localVideoTrack = await openCamera(camFacing);
+    localVideoEl.srcObject = new MediaStream([localVideoTrack]);
     localVideoOn = true;
-    await rebuildLocalTrack();
     updateCallUI();
     return true;
   } catch (err) {
-    rawVideoTrack = null;
+    localVideoTrack = null;
     localVideoOn = false;
     toast('Camera nahi chal paya, permission check karo');
     return false;
   }
 }
 
-async function toggleBeauty() {
+function toggleBeauty() {
   if (!localVideoOn) return toast('Pehle video chalu karo');
   beautyOn = !beautyOn;
-  await rebuildLocalTrack();
   updateCallUI();
 }
 
@@ -4090,27 +3933,32 @@ function toggleFlash() {
 }
 
 async function switchCamera() {
-  if (!localVideoOn || !rawVideoTrack) return toast('Pehle video chalu karo');
+  if (!localVideoOn || !localVideoTrack) return toast('Pehle video chalu karo');
   const prev = camFacing;
   const next = prev === 'user' ? 'environment' : 'user';
-  const old = rawVideoTrack;
+  const old = localVideoTrack;
   old.stop();
   try {
-    rawVideoTrack = await openCamera(next);
+    localVideoTrack = await openCamera(next);
     camFacing = next;
   } catch (err) {
     try {
-      rawVideoTrack = await openCamera(prev);
+      localVideoTrack = await openCamera(prev);
       camFacing = prev;
       toast('Dusra camera nahi chal paya');
     } catch (e2) {
-      rawVideoTrack = null;
+      localVideoTrack = null;
       await stopCamera();
       toast('Camera nahi chal paya, dobara video chalu karo');
       return;
     }
   }
-  await rebuildLocalTrack();
+  localVideoEl.srcObject = new MediaStream([localVideoTrack]);
+  if (videoSending && videoSender) {
+    try { await videoSender.replaceTrack(localVideoTrack); } catch (e) { console.error(e); }
+    tuneVideo();
+  }
+  updateCallUI();
 }
 
 async function sendCamera() {
@@ -4131,11 +3979,10 @@ async function stopCamera() {
   videoRequestPending = false;
   clearTimeout(videoRequestTimer);
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
-  if (rawVideoTrack) rawVideoTrack.stop();
-  rawVideoTrack = null;
-  stopVideoPipeline();
+  if (localVideoTrack) localVideoTrack.stop();
   localVideoTrack = null;
   localVideoEl.srcObject = null;
+  localVideoEl.style.filter = 'none';
   localVideoOn = false;
   videoSending = false;
   flashOn = false;
@@ -4178,11 +4025,9 @@ function cleanupCall(msg) {
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   if (localStream) localStream.getTracks().forEach((t) => t.stop());
-  if (rawVideoTrack) rawVideoTrack.stop();
-  stopVideoPipeline();
+  if (localVideoTrack) localVideoTrack.stop();
   localStream = null;
   localVideoTrack = null;
-  rawVideoTrack = null;
   videoSender = null;
   localVideoOn = false;
   videoSending = false;
@@ -4194,7 +4039,7 @@ function cleanupCall(msg) {
   beautyOn = false;
   flashOn = false;
   camFacing = 'user';
-  localVideoEl.style.transform = '';
+  localVideoEl.style.filter = 'none';
   pendingCandidates = [];
   incomingCall = null;
   callPeerId = null;
@@ -4232,7 +4077,6 @@ function linkify(text) {
   });
 }
 
-// Shuru mein: box khaali hai to mic dikhao, send chhupao
 refreshBtns();
 </script>
 </body>
