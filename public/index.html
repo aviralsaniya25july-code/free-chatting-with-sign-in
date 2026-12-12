@@ -3606,7 +3606,7 @@ function stopBeautyPipeline() {
 // Beauty filter: chehra halka smooth aur thoda fair. Har frame par asli video ko thoda dhundhla karke
 // upar mila deta hai aur halki roshni jodta hai. Isse video bhejne se pehle hi filter lag jata hai,
 // isliye saamne wale ko bhi wahi dikhta hai.
-async function startBeautyPipeline() {
+async function startBeautyPipeline(mirror, effects) {
   if (!rawVideoTrack) return null;
   stopBeautyPipeline();
   try {
@@ -3642,20 +3642,27 @@ async function startBeautyPipeline() {
     const sctx = sc.getContext('2d');
     try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
 
-    const draw = () => {
-      if (v.readyState < 2) return;
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      ctx.drawImage(v, 0, 0, w, h);
-      sctx.drawImage(v, 0, 0, sc.width, sc.height);
-      ctx.globalAlpha = 0.45;          // halka smooth
-      ctx.drawImage(sc, 0, 0, w, h);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'screen';
-      ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'source-over';
-    };
+   const draw = () => {
+  if (v.readyState < 2) return;
+  ctx.save();
+  if (mirror) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.drawImage(v, 0, 0, w, h);
+  if (effects) {
+    sctx.drawImage(v, 0, 0, sc.width, sc.height);
+    ctx.globalAlpha = 0.45;          // halka smooth
+    ctx.drawImage(sc, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+};
     draw();
 
     beautyVideo = v;
@@ -3680,20 +3687,24 @@ async function startBeautyPipeline() {
 async function rebuildLocalTrack() {
   if (!rawVideoTrack) return;
   let t = rawVideoTrack;
-  if (beautyOn) {
-    const b = await startBeautyPipeline();
+  const needMirror = camFacing === 'user';
+  if (beautyOn || needMirror) {
+    const b = await startBeautyPipeline(needMirror, beautyOn);
     if (b) {
       t = b;
     } else {
-      beautyOn = false;
-      toast('Beauty filter is phone mein nahi chal paya');
+      if (beautyOn) {
+        beautyOn = false;
+        toast('Beauty filter is phone mein nahi chal paya');
+      }
     }
   } else {
     stopBeautyPipeline();
   }
   localVideoTrack = t;
   localVideoEl.srcObject = new MediaStream([t]);
-  localVideoEl.style.transform = camFacing === 'user' ? '' : 'none';
+  // Track khud mirror ho chuka hai, isliye CSS mirror band. Agar pipeline fail hui to CSS mirror chalu rakho.
+  localVideoEl.style.transform = (t === rawVideoTrack && camFacing === 'user') ? '' : 'none';
   localVideoEl.play().catch(() => {});
   if (videoSending && videoSender) {
     try { await videoSender.replaceTrack(t); } catch (e) { console.error(e); }
@@ -3701,7 +3712,6 @@ async function rebuildLocalTrack() {
   }
   updateCallUI();
 }
-
 async function startCamera() {
   try {
     rawVideoTrack = await openCamera(camFacing);
