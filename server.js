@@ -55,11 +55,11 @@ if (
 
 // ---------- Backblaze B2 setup (permanent media) ----------
 // Do accounts:
-//  - tempStore (dost ka account, env variables ..._2): nayi files pehle yahin jaati hain, 1 din rehti hain
-//  - mainStore (tumhara main account, env variables bina _2 ke): hamesha ke liye backup
-const TEMP_TTL_MS = 24 * 60 * 60 * 1000;       // dost wale account mein file 1 din rahegi
-const TEMP_SERVE_MS = 22 * 60 * 60 * 1000;     // itni purani file ke liye seedha main account use hoga
-const SWEEP_EVERY_MS = 60 * 60 * 1000;         // har ghante safai + backup check
+//  - mainStore (tumhara main account, env variables bina _2 ke): nayi files PEHLE yahin jaati hain, hamesha ke liye rehti hain
+//  - tempStore (dost ka account, env variables ..._2): file ki 2 din ki copy, dekhne mein pehle yahi use hota hai
+const TEMP_TTL_MS = 48 * 60 * 60 * 1000;       // dost wale account mein file 2 din rahegi
+const TEMP_SERVE_MS = 46 * 60 * 60 * 1000;     // itni purani file ke liye seedha main account use hoga
+const SWEEP_EVERY_MS = 60 * 60 * 1000;         // har ghante safai
 
 function makeStore(label, keyId, appKey, endpointRaw, bucket) {
   if (!keyId || !appKey || !endpointRaw || !bucket) return null;
@@ -101,15 +101,17 @@ const tempStore = makeStore(
   process.env.B2_BUCKET_2
 );
 
-// primary = jahan nayi files jaati hain aur pehle dikhayi jaati hain
-// backup  = main account (sirf tab jab dost wala account bhi chal raha ho)
+// uploadStore = jahan nayi files seedha jaati hain (main account)
+// primary     = dekhte waqt pehle yahan dhoondhte hain (dost wala account)
+// backup      = main account (dost wale mein na mile ya limit poori ho to yahan se)
+const uploadStore = mainStore || tempStore;
 const primary = tempStore || mainStore;
 const backup = tempStore && mainStore ? mainStore : null;
 
 if (!primary) {
   console.log('B2 env variables missing - media will be saved on server (temporary)');
 } else if (backup) {
-  console.log('B2 mode: friend account first (1 day), main account = permanent backup');
+  console.log('B2 mode: upload main account mein, dost wale account mein 2 din ki copy');
 } else {
   console.log('B2 mode: single account (' + primary.label + ')');
 }
@@ -149,10 +151,39 @@ function keyFromUrl(url) {
   return m ? m[1] : null;
 }
 
-// Dost wale account se file ko main account mein copy karo (pehle se hai to kuch nahi karta)
+// Voice message ka url / type sahi hai ya nahi
+function validVoice(url, type) {
+  if (typeof type !== 'string' || !/^audio\/[a-zA-Z0-9.+-]+$/.test(type)) return false;
+  if (keyFromUrl(url)) return true;
+  return typeof url === 'string' && /^\/uploads\/[a-zA-Z0-9._-]+$/.test(url);
+}
+
+function cleanDuration(x) {
+  const d = Number(x);
+  return Number.isFinite(d) ? Math.max(0, Math.min(65, Math.round(d))) : 0;
+}
+
+// Main account se file ki copy dost wale account mein (pehle se hai to kuch nahi karta)
 const backingUp = new Set();
 
-async function copyToBackup(key) {
+async function copyToFriend(key) {
+  if (!backup) return;
+  if (await headOrNull(primary, key)) return;
+
+  const obj = await backup.s3.send(new GetObjectCommand({ Bucket: backup.bucket, Key: key }));
+  await primary.s3.send(
+    new PutObjectCommand({
+      Bucket: primary.bucket,
+      Key: key,
+      Body: obj.Body,
+      ContentLength: obj.ContentLength,
+      ContentType: obj.ContentType
+    })
+  );
+}
+
+// Purani files (jo sirf dost wale mein hain) ko main mein bachane ke liye
+async function copyFriendToMain(key) {
   if (!backup) return;
   if (await headOrNull(backup, key)) return;
 
@@ -168,25 +199,25 @@ async function copyToBackup(key) {
   );
 }
 
-// Peeche se (background mein) backup, fail ho to 30 second baad dobara (3 baar tak)
-function queueBackup(key, attempt = 1) {
+// Peeche se (background mein) copy, fail ho to 30 second baad dobara (3 baar tak)
+function queueFriendCopy(key, attempt = 1) {
   if (!backup || !key || backingUp.has(key)) return;
   backingUp.add(key);
-  copyToBackup(key)
+  copyToFriend(key)
     .catch((err) => {
-      console.error('Backup copy failed (' + key + ', try ' + attempt + '):', err.message);
-      if (attempt < 3) setTimeout(() => queueBackup(key, attempt + 1), 30 * 1000);
+      console.error('Friend copy failed (' + key + ', try ' + attempt + '):', err.message);
+      if (attempt < 3) setTimeout(() => queueFriendCopy(key, attempt + 1), 30 * 1000);
     })
     .finally(() => backingUp.delete(key));
 }
 
-// Har ghante: jo file main mein nahi hai use copy karo; jo 1 din se purani hai
-// AUR main mein safe pahunch chuki hai, sirf use dost wale account se hatao.
+// Har ghante: dost wale account ki 2 din se purani file, sirf tab hatao jab main mein
+// wahi file (barabar size ki) maujood ho.
 let sweeping = false;
 async function sweepTemp() {
   if (!backup || sweeping) return;
   sweeping = true;
-  let copied = 0;
+  let rescued = 0;
   let deleted = 0;
   try {
     let token;
@@ -202,14 +233,16 @@ async function sweepTemp() {
         try {
           let inMain = await headOrNull(backup, o.Key);
           if (!inMain) {
-            await copyToBackup(o.Key);
-            copied += 1;
+            // Purani file jo main mein nahi pahunchi thi: pehle main mein bachao
+            await copyFriendToMain(o.Key);
+            rescued += 1;
             inMain = await headOrNull(backup, o.Key);
           }
           const old = o.LastModified && Date.now() - new Date(o.LastModified).getTime() > TEMP_TTL_MS;
           // Delete tabhi jab main mein file maujood ho aur size bilkul barabar ho
           if (old && inMain && inMain.ContentLength === o.Size) {
             await primary.s3.send(new DeleteObjectCommand({ Bucket: primary.bucket, Key: o.Key }));
+            tempSeen.delete(o.Key);
             deleted += 1;
           }
         } catch (err) {
@@ -218,7 +251,7 @@ async function sweepTemp() {
       }
       token = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (token);
-    if (copied || deleted) console.log('Sweep done: copied ' + copied + ', removed ' + deleted);
+    if (rescued || deleted) console.log('Sweep done: saved to main ' + rescued + ', removed ' + deleted);
   } catch (err) {
     console.error('Sweep failed:', err.message);
   } finally {
@@ -254,6 +287,19 @@ async function chooseStore(key) {
   }
 }
 
+// File ko dono accounts se hatao (admin delete ke liye)
+async function deleteFromStores(key) {
+  for (const store of [tempStore, mainStore]) {
+    if (!store) continue;
+    try {
+      await store.s3.send(new DeleteObjectCommand({ Bucket: store.bucket, Key: key }));
+    } catch (err) {
+      console.error('B2 delete failed (' + store.label + ', ' + key + '):', err.message);
+    }
+  }
+  tempSeen.delete(key);
+}
+
 // ---------- Upload setup ----------
 const uploadDir = path.join(__dirname, 'public', 'uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
@@ -263,13 +309,13 @@ const upload = multer({ dest: uploadDir, limits: { fileSize: 100 * 1024 * 1024 }
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Seedha upload: phone ko B2 mein file bhejne ka chhota temporary link do.
+// Seedha upload: phone ko B2 (main account) mein file bhejne ka chhota temporary link do.
 // File server se nahi guzarti, isliye Render ka data nahi lagta.
 app.post('/presign-upload', async (req, res) => {
-  if (!primary) return res.status(503).json({ error: 'B2 not configured' });
+  if (!uploadStore) return res.status(503).json({ error: 'B2 not configured' });
 
   const { type, name, secret } = req.body || {};
-  if (typeof type !== 'string' || !/^(image|video)\/[a-zA-Z0-9.+-]+$/.test(type)) {
+  if (typeof type !== 'string' || !/^(image|video|audio)\/[a-zA-Z0-9.+-]+$/.test(type)) {
     return res.status(400).json({ error: 'Bad type' });
   }
 
@@ -282,8 +328,8 @@ app.post('/presign-upload', async (req, res) => {
     const key = (secret === true ? 'secret-' : 'normal-') + makeId() + ext;
 
     const uploadUrl = await getSignedUrl(
-      primary.s3,
-      new PutObjectCommand({ Bucket: primary.bucket, Key: key, ContentType: type }),
+      uploadStore.s3,
+      new PutObjectCommand({ Bucket: uploadStore.bucket, Key: key, ContentType: type }),
       { expiresIn: 600 }
     );
 
@@ -298,7 +344,7 @@ app.post('/presign-upload', async (req, res) => {
 app.post('/upload', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file' });
 
-  if (!primary) {
+  if (!uploadStore) {
     return res.json({
       url: '/uploads/' + req.file.filename,
       type: req.file.mimetype
@@ -313,9 +359,9 @@ app.post('/upload', upload.single('file'), async (req, res) => {
       .slice(0, 10);
     const key = (req.query.secret === '1' ? 'secret-' : 'normal-') + makeId() + ext;
 
-    await primary.s3.send(
+    await uploadStore.s3.send(
       new PutObjectCommand({
-        Bucket: primary.bucket,
+        Bucket: uploadStore.bucket,
         Key: key,
         Body: fs.createReadStream(req.file.path),
         ContentLength: req.file.size,
@@ -324,7 +370,7 @@ app.post('/upload', upload.single('file'), async (req, res) => {
     );
 
     res.json({ url: '/media/' + key, type: req.file.mimetype });
-    queueBackup(key);
+    queueFriendCopy(key);
   } catch (err) {
     console.error('B2 upload failed:', err.message);
     res.status(500).json({ error: 'Upload failed' });
@@ -334,7 +380,7 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 });
 
 // B2 ki private file dikhane ke liye: ek ghante ka temporary link
-// Pehle dost wala account, wahan na mile (1 din se purani) ya limit poori ho to main account
+// Pehle dost wala account, wahan na mile (2 din se purani) ya limit poori ho to main account
 app.get('/media/:key', async (req, res) => {
   if (!primary) return res.status(404).end();
   const key = req.params.key;
@@ -398,6 +444,29 @@ function adminOk(password) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// Admin password jaanch (5 galat par 1 minute ka lock). Sahi ho to true.
+function checkAdmin(socket, password) {
+  if (Date.now() < socket.data.adminLockUntil) {
+    socket.emit('admin-error', 'Bahut galat try ho gaye, thodi der baad try karo');
+    return false;
+  }
+  if (!process.env.ADMIN_PASSWORD) {
+    socket.emit('admin-error', 'Admin password abhi set nahi hai');
+    return false;
+  }
+  if (!adminOk(password)) {
+    socket.data.adminFails += 1;
+    if (socket.data.adminFails >= 5) {
+      socket.data.adminLockUntil = Date.now() + 60 * 1000;
+      socket.data.adminFails = 0;
+    }
+    socket.emit('admin-error', 'Galat admin password');
+    return false;
+  }
+  socket.data.adminFails = 0;
+  return true;
+}
+
 // Kaun si rooms permanent hain (baar baar database na dekhna pade)
 const permanentRooms = new Map();
 
@@ -419,7 +488,7 @@ async function saveSecretMessage(roomCode, msg) {
   }
 }
 
-// Secret chat ki saari media ki alag list (media button ke liye)
+// Secret chat ki saari media ki alag list (media button ke liye). Voice message isme nahi aata.
 async function saveSecretMedia(roomCode, msg) {
   if (!db) return;
   try {
@@ -698,20 +767,71 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Secret chat ki apni media delete (sirf bhejne wala hi)
-  socket.on('delete-secret-media', async ({ id } = {}) => {
+  // Secret media delete: koi bhi chun sakta hai, delete admin password se hota hai.
+  // File dono B2 accounts se aur Firebase se, sab jagah se hat jati hai.
+  socket.on('delete-secret-media', async ({ ids, password } = {}) => {
     const { name, roomCode, unlocked } = socket.data;
-    if (!roomCode || !unlocked || !db || typeof id !== 'string' || id.length > 60) return;
+    if (!roomCode || !unlocked || !db) return;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 50) return;
+    if (!checkAdmin(socket, password)) return;
+
+    let count = 0;
+    for (const id of ids) {
+      if (typeof id !== 'string' || id.length > 60) continue;
+      try {
+        const ref = roomRef(roomCode).collection('secretMedia').doc(id);
+        const snap = await ref.get();
+        if (!snap.exists) continue;
+        const key = keyFromUrl(snap.data().url);
+        if (key) await deleteFromStores(key);
+        await ref.delete();
+        await roomRef(roomCode).collection('secretMessages').doc(id).delete();
+        emitToUnlocked(roomCode, 'secret-media-deleted', { id });
+        count += 1;
+      } catch (err) {
+        console.error('Delete media failed:', err.message);
+      }
+    }
+    if (count) {
+      emitToUnlocked(roomCode, 'secret-notice', { text: name + ' ने ' + count + ' मीडिया डिलीट की' }, socket);
+    }
+    socket.emit('admin-ok');
+  });
+
+  // Voice message delete (normal aur secret dono chat), admin password se
+  socket.on('delete-voice', async ({ id, url, secret, password } = {}) => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || typeof id !== 'string' || id.length > 60) return;
+    const isSecret = secret === true;
+    if (isSecret && (!unlocked || !db)) return;
+    if (!checkAdmin(socket, password)) return;
+
     try {
-      const ref = roomRef(roomCode).collection('secretMedia').doc(id);
-      const snap = await ref.get();
-      if (!snap.exists || snap.data().name !== name) return;
-      await ref.delete();
-      await roomRef(roomCode).collection('secretMessages').doc(id).delete();
-      emitToUnlocked(roomCode, 'secret-media-deleted', { id });
-      emitToUnlocked(roomCode, 'secret-notice', { text: name + ' ने अपनी मीडिया डिलीट की' }, socket);
+      let key = null;
+      if (isSecret) {
+        const ref = roomRef(roomCode).collection('secretMessages').doc(id);
+        const snap = await ref.get();
+        if (!snap.exists || snap.data().kind !== 'voice') return socket.emit('admin-ok');
+        key = keyFromUrl(snap.data().url);
+        await ref.delete();
+      } else {
+        key = keyFromUrl(url);
+        if (!key || key.indexOf('normal-') !== 0) {
+          return socket.emit('admin-error', 'Ye voice delete nahi ho sakti');
+        }
+      }
+      if (key) await deleteFromStores(key);
+
+      if (isSecret) {
+        emitToUnlocked(roomCode, 'secret-media-deleted', { id });
+        emitToUnlocked(roomCode, 'secret-notice', { text: name + ' ने एक वॉइस मैसेज डिलीट किया' }, socket);
+      } else {
+        io.to(roomCode).emit('voice-deleted', { id });
+      }
+      socket.emit('admin-ok');
     } catch (err) {
-      console.error('Delete media failed:', err.message);
+      console.error('Delete voice failed:', err.message);
+      socket.emit('admin-error', 'Delete nahi ho paya, dobara try karo');
     }
   });
 
@@ -1022,8 +1142,25 @@ io.on('connection', (socket) => {
       replyTo: replyTo || null
     });
 
-    // Upload poora ho chuka hai: ab file ki copy main account mein bhi rakh lo
-    queueBackup(keyFromUrl(url));
+    // Upload poora ho chuka hai (main mein): ab dost wale account mein 2 din ki copy banao
+    queueFriendCopy(keyFromUrl(url));
+  });
+
+  // Normal chat ka voice message
+  socket.on('voice-message', ({ url, type, duration, replyTo } = {}) => {
+    const { name, roomCode } = socket.data;
+    if (!roomCode || !validVoice(url, type)) return;
+
+    io.to(roomCode).emit('voice-message', {
+      id: makeId(),
+      name,
+      url,
+      type,
+      duration: cleanDuration(duration),
+      replyTo: replyTo || null
+    });
+
+    queueFriendCopy(keyFromUrl(url));
   });
 
   socket.on('secret-message', (data) => {
@@ -1095,8 +1232,30 @@ io.on('connection', (socket) => {
     saveSecretMessage(roomCode, msg);
     saveSecretMedia(roomCode, msg);
 
-    // Upload poora ho chuka hai: ab file ki copy main account mein bhi rakh lo
-    queueBackup(keyFromUrl(url));
+    // Upload poora ho chuka hai (main mein): ab dost wale account mein 2 din ki copy banao
+    queueFriendCopy(keyFromUrl(url));
+  });
+
+  // Secret chat ka voice message (media list / gallery mein nahi aata)
+  socket.on('secret-voice-message', ({ url, type, duration, replyTo } = {}) => {
+    const { name, roomCode, unlocked } = socket.data;
+    if (!roomCode || !unlocked || !validVoice(url, type)) return;
+
+    const msg = {
+      id: makeId(),
+      name,
+      url,
+      type,
+      duration: cleanDuration(duration),
+      replyTo: replyTo || null,
+      kind: 'voice',
+      ts: Date.now()
+    };
+
+    emitToUnlocked(roomCode, 'secret-message', msg);
+    saveSecretMessage(roomCode, msg);
+
+    queueFriendCopy(keyFromUrl(url));
   });
 
   // ---------- Call (audio / video) ----------
@@ -1182,7 +1341,7 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 
-  // Dost wale account ki safai + main mein backup ki jaanch: start ke 1 minute baad, phir har ghante
+  // Dost wale account ki safai: start ke 1 minute baad, phir har ghante
   if (backup) {
     setTimeout(sweepTemp, 60 * 1000);
     setInterval(sweepTemp, SWEEP_EVERY_MS);
