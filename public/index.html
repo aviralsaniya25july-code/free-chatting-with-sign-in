@@ -71,6 +71,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #room-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #header-actions { display: flex; align-items: center; gap: 8px; }
 
+/* Header ke sabhi gol buttons ek jaise */
 .hbtn {
   width: 34px;
   height: 34px;
@@ -91,6 +92,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #perm-btn { display: none; }
 #heart-btn { display: none; opacity: 0.85; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
+/* Rooms mein kitne log, chhota laal badge */
 .mem-count {
   position: absolute;
   right: -4px;
@@ -106,6 +108,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   padding: 0 4px;
   font-weight: 600;
 }
+/* Notes button par laal nishan (kuch pending ho to) */
 .req-badge {
   position: absolute;
   right: -4px;
@@ -139,6 +142,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .mem-title { font-size: 12px; color: #888; margin-bottom: 6px; }
 .mem-name { font-size: 14px; padding: 5px 0; border-bottom: 1px solid #eee; }
 
+/* Upar aane wala chhota notification (koi room mein aaya / gaya) */
 #top-banner {
   position: absolute;
   top: 10px;
@@ -201,6 +205,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .hist-empty { text-align: center; color: #999; margin-top: 30px; font-size: 14px; }
 .history-loader { text-align: center; color: #999; font-size: 12px; padding: 6px; }
 
+/* Photo / video ke dibbe (tap karne par load hote hain) */
 .media-box {
   position: relative;
   width: 220px;
@@ -260,11 +265,13 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .msg a.chat-link { color: #1a73e8; text-decoration: underline; word-break: break-all; }
 .msg.mine a.chat-link { color: #8ecbff; }
 
+/* Upload ka percentage (WhatsApp jaisa) */
 .msg.uploading .bubble { opacity: 0.9; min-width: 150px; }
 .up-bar { height: 4px; background: rgba(255,255,255,0.35); border-radius: 2px; margin-top: 6px; overflow: hidden; }
 .up-bar > div { height: 100%; width: 0; background: #34c759; transition: width 0.15s; }
 .up-pct { font-size: 12px; margin-top: 4px; }
 
+/* Voice message */
 .msg.is-voice { user-select: none; -webkit-user-select: none; }
 .voice { display: flex; align-items: center; gap: 8px; min-width: 190px; }
 .v-play {
@@ -387,6 +394,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 .input-row input[type=file] { display: none; }
 
+/* Mic button + recording ki patti */
 .mic-btn {
   touch-action: none;
   user-select: none;
@@ -481,6 +489,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 .secret-head .hbtn { background: rgba(255,255,255,0.2); }
 .secret-actions { display: flex; align-items: center; gap: 6px; }
 
+/* Secret media (gallery) */
 #media-panel { z-index: 20; }
 .media-bar {
   display: none;
@@ -536,6 +545,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   cursor: pointer;
 }
 
+/* Notes (points + shared notes) */
 #notes-panel { z-index: 20; }
 .notes-tabs { display: flex; background: #efe6f7; border-bottom: 1px solid #ddd; }
 .notes-tabs button {
@@ -657,7 +667,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #reason-modal { z-index: 25; }
 #admin-modal { z-index: 26; }
 
-/* Call screen */
+/* Call screen (iPhone jaisa) */
 #call-screen {
   z-index: 30;
   background: linear-gradient(180deg, #3a3a4c 0%, #101018 100%);
@@ -687,23 +697,19 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   border: 2px solid #fff;
   cursor: pointer;
 }
-#local-video.mirrored { transform: scaleX(-1); }
 #call-info {
   position: absolute;
-  top: 44px;
+  top: 56px;
   left: 0;
   right: 0;
   z-index: 2;
   text-align: center;
   color: white;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
   pointer-events: none;
-  transition: opacity 0.2s;
 }
-#call-screen.chat-open #call-info { opacity: 0.72; top: 14px; }
-#call-name { font-size: 24px; font-weight: 600; }
-#call-screen.chat-open #call-name { font-size: 17px; }
-#call-status { font-size: 14px; margin-top: 4px; opacity: 0.85; }
+#call-name { font-size: 28px; font-weight: 600; }
+#call-status { font-size: 15px; margin-top: 6px; opacity: 0.8; }
 #call-avatar {
   width: 110px;
   height: 110px;
@@ -721,28 +727,28 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 24px;
+  bottom: 36px;
   display: flex;
   justify-content: center;
   gap: 12px;
-  z-index: 6;
+  z-index: 4;
 }
 #call-controls button {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: none;
-  background: rgba(20,20,28,0.55);
+  background: rgba(255,255,255,0.22);
   color: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-#call-controls button .ic { width: 24px; height: 24px; }
-#call-controls button.active { background: rgba(255,255,255,0.88); color: #1b1b24; }
-#call-controls button.end { background: rgba(255,59,48,0.9); color: #fff; }
+#call-controls button .ic { width: 25px; height: 25px; }
+#call-controls button.active { background: #fff; color: #1b1b24; }
+#call-controls button.end { background: #ff3b30; color: #fff; }
 .call-chat-badge {
   position: absolute;
   top: -2px;
@@ -759,158 +765,101 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   font-weight: 700;
 }
 
-/* Pura transparent in-call chat box + swipe to reply */
+/* Video call ke andar chat box */
 #call-chat-box {
   display: none;
   position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 66px;
-  bottom: 88px;
-  background: transparent;
+  left: 12px;
+  right: 12px;
+  bottom: 106px;
+  height: 245px;
+  background: rgba(20, 20, 30, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 16px;
   z-index: 5;
   flex-direction: column;
   overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.45);
 }
 #call-chat-box.open { display: flex; }
 .cc-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 8px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.08);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 .cc-head button {
   border: none;
-  background: rgba(0,0,0,0.35);
+  background: transparent;
   color: #fff;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 2px 6px;
 }
 #call-chat-msgs {
   flex: 1;
   overflow-y: auto;
-  overflow-x: hidden;
-  padding: 8px 6px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .cc-empty {
-  color: rgba(255,255,255,0.78);
+  color: rgba(255,255,255,0.55);
   font-size: 12px;
   text-align: center;
   margin: auto 0;
-  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 .cc-msg {
   max-width: 82%;
   padding: 7px 11px;
-  border-radius: 14px;
-  background: rgba(0,0,0,0.32);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.16);
   color: #fff;
   font-size: 13px;
   word-break: break-word;
   align-self: flex-start;
-  position: relative;
-  touch-action: pan-y;
-  text-shadow: 0 1px 5px rgba(0,0,0,0.9);
 }
-.cc-msg::before {
-  content: '\21A9';
-  position: absolute;
-  left: -24px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #fff;
-  font-size: 16px;
-  opacity: var(--cc-swipe, 0);
-  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
-}
-.cc-msg.swipe-ready::before { font-weight: bold; }
 .cc-msg.mine {
-  background: rgba(118,75,162,0.42);
+  background: #764ba2;
   align-self: flex-end;
 }
 .cc-msg .cc-sender {
   font-size: 10px;
-  opacity: 0.85;
+  opacity: 0.75;
   margin-bottom: 2px;
 }
-.cc-quoted {
-  border-left: 2px solid rgba(255,255,255,0.8);
-  background: rgba(0,0,0,0.25);
-  padding: 3px 7px;
-  border-radius: 6px;
-  margin-bottom: 4px;
-  font-size: 11px;
-  opacity: 0.92;
-}
-.cc-quoted .cc-qname { font-weight: 700; }
-.cc-msg a.chat-link { color: #9fd2ff; text-decoration: underline; }
-
-#cc-reply-bar {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 10px;
-  margin: 0 4px 4px;
-  border-radius: 10px;
-  background: rgba(0,0,0,0.42);
-  color: #fff;
-  font-size: 12px;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-}
-#cc-reply-bar.on { display: flex; }
-#cc-reply-text {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#cc-reply-bar button {
-  border: none;
-  background: transparent;
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
+.cc-msg a.chat-link { color: #8ecbff; text-decoration: underline; }
 .cc-input-row {
   display: flex;
   gap: 6px;
-  padding: 6px 4px 2px;
+  padding: 8px;
+  border-top: 1px solid rgba(255,255,255,0.14);
 }
 .cc-input-row input {
   flex: 1;
   min-width: 0;
   padding: 8px 12px;
   border-radius: 18px;
-  border: 1px solid rgba(255,255,255,0.35);
-  background: rgba(0,0,0,0.32);
+  border: none;
+  background: rgba(255,255,255,0.16);
   color: #fff;
   font-size: 13px;
   outline: none;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
 }
-.cc-input-row input::placeholder { color: rgba(255,255,255,0.72); }
+.cc-input-row input::placeholder { color: rgba(255,255,255,0.6); }
 .cc-input-row button {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: none;
-  background: rgba(118,75,162,0.75);
+  background: #764ba2;
   color: #fff;
   cursor: pointer;
   display: flex;
@@ -919,6 +868,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   flex-shrink: 0;
 }
 
+/* Screen ke kinaron par chamakti roshni (front flash), apne chehre par roshni daalne ke liye */
 #flash-ring {
   display: none;
   position: absolute;
@@ -930,11 +880,12 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 }
 #flash-ring.on { display: block; }
 
+/* Video ke tools: beauty, flash, camera badlo (sirf jab apna video chalu ho) */
 #call-tools {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 90px;
+  bottom: 106px;
   display: none;
   justify-content: center;
   gap: 14px;
@@ -943,19 +894,19 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 #call-tools.show { display: flex; }
 #call-tools.chat-open { display: none; }
 #call-tools button {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: none;
-  background: rgba(20,20,28,0.55);
+  background: rgba(255,255,255,0.22);
   color: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-#call-tools button .ic { width: 22px; height: 22px; }
-#call-tools button.active { background: rgba(255,255,255,0.88); color: #1b1b24; }
+#call-tools button .ic { width: 24px; height: 24px; }
+#call-tools button.active { background: #fff; color: #1b1b24; }
 
 #incoming-screen {
   z-index: 40;
@@ -1185,7 +1136,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
   </div>
 
-  <!-- Admin password -->
+  <!-- Admin password (points box / media / voice delete) -->
   <div id="admin-modal" class="overlay">
     <div class="modal-box">
       <h3>Enter admin password to delete</h3>
@@ -1202,7 +1153,7 @@ body.swiping { user-select: none; -webkit-user-select: none; }
   <!-- Call screen -->
   <div id="call-screen" class="overlay">
     <video id="remote-video" class="cv cv-big" autoplay playsinline></video>
-    <video id="local-video" class="cv cv-small mirrored" autoplay playsinline muted></video>
+    <video id="local-video" class="cv cv-small" autoplay playsinline muted></video>
     <div id="flash-ring"></div>
     <div id="call-info">
       <div id="call-name"></div>
@@ -1210,17 +1161,13 @@ body.swiping { user-select: none; -webkit-user-select: none; }
     </div>
     <div id="call-avatar"></div>
 
-    <!-- Transparent In-Call Chat Box + Swipe to Reply -->
+    <!-- In-call chat box -->
     <div id="call-chat-box">
       <div class="cc-head">
         <span id="call-chat-title">In-Call Chat</span>
         <button type="button" onclick="toggleCallChat(false)">&#10006;</button>
       </div>
       <div id="call-chat-msgs"></div>
-      <div id="cc-reply-bar">
-        <span id="cc-reply-text"></span>
-        <button type="button" onclick="cancelCallReply()">&#10006;</button>
-      </div>
       <div class="cc-input-row">
         <input type="text" id="call-chat-input" placeholder="Message likho...">
         <button type="button" onclick="sendCallChatMessage()">&#10148;</button>
@@ -1348,7 +1295,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* ---------- Upar ka chhota notification ---------- */
+/* ---------- Upar ka chhota notification: koi room mein aaya / gaya (normal aur secret dono mein) ---------- */
 let bannerTimer = null;
 
 function showBanner(text) {
@@ -1518,6 +1465,7 @@ socket.on('secret-stop-typing', ({ name }) => {
   renderTyping(secretTypingLine, secretTypingUsers);
 });
 
+/* Likhna shuru karo to send ka teer, khaali ho to mic ka button */
 function refreshBtns() {
   [
     [msgInput, 'send-btn', 'mic-btn', false],
@@ -1760,7 +1708,7 @@ socket.on('chat-message', ({ id, name, message, replyTo }) => {
   updateTypingText();
   addTextMessage(id, name, message, name === myName, replyTo);
   if (callState !== 'idle' && !callIsSecret) {
-    appendCallChatMessage(id, name, message, replyTo);
+    appendCallChatMessage(name, message);
   }
 });
 
@@ -1801,6 +1749,7 @@ function addMediaMessage(id, name, url, type, mine, replyTo) {
   scrollDown();
 }
 
+/* Video ka pehla frame */
 const lazyVideos = ('IntersectionObserver' in window)
   ? new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -2308,7 +2257,7 @@ socket.on('secret-message', (m) => {
     historyList.scrollTop = historyList.scrollHeight;
   }
   if (callState !== 'idle' && callIsSecret && m.message) {
-    appendCallChatMessage(m.id, m.name, m.message, m.replyTo);
+    appendCallChatMessage(m.name, m.message);
   }
 });
 
@@ -2830,7 +2779,7 @@ function openReason(target, delta) {
   document.getElementById('reason-title').innerText = signText(delta) + ' point: ' + target;
   document.getElementById('reason-note').innerText = delta > 0
     ? 'Kyun ek point badhana hai? Request dusron ko jayegi, koi ek approve kare to point badh jayega.'
-    : 'Kyun ek point ghatana hai? Request dusron ko jayegi, koi ek approve kare to point badh jayega.';
+    : 'Kyun ek point ghatana hai? Request dusron ko jayegi, koi ek approve kare to point ghat jayega.';
   document.getElementById('reason-error').innerText = '';
   reasonInput.value = '';
   reasonModal.style.display = 'flex';
@@ -3303,8 +3252,6 @@ const callChatBox = document.getElementById('call-chat-box');
 const callChatMsgs = document.getElementById('call-chat-msgs');
 const callChatInput = document.getElementById('call-chat-input');
 const callChatBadge = document.getElementById('call-chat-badge');
-const ccReplyBar = document.getElementById('cc-reply-bar');
-const ccReplyText = document.getElementById('cc-reply-text');
 
 let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
 fetch('/ice-config')
@@ -3318,15 +3265,21 @@ let peerName = '';
 let callIsSecret = false;
 let callChatOpen = false;
 let callChatUnread = 0;
-let callReplyingTo = null;
-let ccSw = null;
 let incomingCall = null;
 let pc = null;
 let localStream = null;
-let localVideoTrack = null;
-let camFacing = 'user';
+let localVideoTrack = null;   // jo track bheja ja raha hai (mirrored / beauty / raw)
+let rawVideoTrack = null;     // asli camera ka track
+let camFacing = 'user';       // 'user' = front camera, 'environment' = back camera
 let beautyOn = false;
 let flashOn = false;
+let procVideo = null;
+let procCanvas = null;
+let procCtx = null;
+let procSmall = null;
+let procSmallCtx = null;
+let procTimer = null;
+let procTrack = null;
 let videoSender = null;
 let localVideoOn = false;
 let videoSending = false;
@@ -3360,36 +3313,18 @@ function setIcon(btnId, iconId) {
   if (u) u.setAttribute('href', '#' + iconId);
 }
 
-/* ---------- Transparent In-Call Chat Box + Swipe to Reply ---------- */
-function startCallReply(r) {
-  if (!r) return;
-  callReplyingTo = { id: r.id, name: r.name, preview: r.preview };
-  ccReplyText.innerText = 'Replying to ' + r.name + ': ' + r.preview;
-  ccReplyBar.classList.add('on');
-  callChatInput.focus();
-}
-
-function cancelCallReply() {
-  callReplyingTo = null;
-  ccReplyBar.classList.remove('on');
-}
-
+/* ---------- In-Call Chat Box ---------- */
 function resetCallChat() {
   callChatOpen = false;
   callChatUnread = 0;
-  callReplyingTo = null;
-  ccSw = null;
-  ccReplyBar.classList.remove('on');
   callChatBox.classList.remove('open');
-  callScreen.classList.remove('chat-open');
-  callChatMsgs.innerHTML = '<div class="cc-empty">Call ke dauran yahan baat karein (reply ke liye right swipe karein)...</div>';
+  callChatMsgs.innerHTML = '<div class="cc-empty">Call ke dauran yahan baat karein...</div>';
   callChatInput.value = '';
   updateCallChatUI();
 }
 
 function updateCallChatUI() {
   callChatBox.classList.toggle('open', callChatOpen);
-  callScreen.classList.toggle('chat-open', callChatOpen);
   document.getElementById('call-chat-btn').classList.toggle('active', callChatOpen);
   document.getElementById('call-tools').classList.toggle('chat-open', callChatOpen);
   callChatBadge.innerText = callChatUnread;
@@ -3401,10 +3336,7 @@ function toggleCallChat(force) {
   if (callChatOpen) {
     callChatUnread = 0;
     document.getElementById('call-chat-title').innerText = callIsSecret ? '\uD83D\uDD12 Secret Call Chat' : 'Call Chat';
-  } else {
-    cancelCallReply();
   }
-  layoutVideos();
   updateCallChatUI();
   if (callChatOpen) {
     callChatMsgs.scrollTop = callChatMsgs.scrollHeight;
@@ -3412,26 +3344,17 @@ function toggleCallChat(force) {
   }
 }
 
-function appendCallChatMessage(id, sender, text, replyTo) {
+function appendCallChatMessage(sender, text) {
   if (!text) return;
   const empty = callChatMsgs.querySelector('.cc-empty');
   if (empty) empty.remove();
 
   const mine = sender === myName;
-  const preview = text.length > 45 ? text.slice(0, 45) + '...' : text;
   const item = document.createElement('div');
   item.className = 'cc-msg' + (mine ? ' mine' : '');
-  item._reply = { id: id || ('cc-' + (++pendingCounter)), name: sender, preview };
-
-  const quoteHtml = replyTo
-    ? '<div class="cc-quoted"><div class="cc-qname">' + escapeHtml(replyTo.name) + '</div><div>' + escapeHtml(replyTo.preview) + '</div></div>'
-    : '';
-
   item.innerHTML =
     (mine ? '' : '<div class="cc-sender">' + escapeHtml(sender) + '</div>') +
-    quoteHtml +
     '<div>' + linkify(text) + '</div>';
-
   callChatMsgs.appendChild(item);
   callChatMsgs.scrollTop = callChatMsgs.scrollHeight;
 
@@ -3441,56 +3364,14 @@ function appendCallChatMessage(id, sender, text, replyTo) {
   }
 }
 
-callChatMsgs.addEventListener('pointerdown', (e) => {
-  const el = e.target.closest('.cc-msg');
-  if (!el || !el._reply || e.target.closest('a, button')) return;
-  ccSw = { el, id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, active: false };
-});
-
-window.addEventListener('pointermove', (e) => {
-  if (!ccSw || e.pointerId !== ccSw.id) return;
-  const dx = e.clientX - ccSw.startX;
-  const dy = e.clientY - ccSw.startY;
-  if (!ccSw.active) {
-    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { ccSw = null; return; }
-    if (dx > 10 && dx > Math.abs(dy)) {
-      ccSw.active = true;
-      document.body.classList.add('swiping');
-    } else {
-      return;
-    }
-  }
-  const move = Math.max(0, Math.min(dx, 52));
-  ccSw.dx = dx;
-  ccSw.el.style.transition = 'none';
-  ccSw.el.style.transform = 'translateX(' + move + 'px)';
-  ccSw.el.style.setProperty('--cc-swipe', Math.min(1, move / 38));
-  ccSw.el.classList.toggle('swipe-ready', dx >= 38);
-});
-
-function endCallChatSwipe(e) {
-  if (!ccSw || e.pointerId !== ccSw.id) return;
-  const s = ccSw;
-  ccSw = null;
-  document.body.classList.remove('swiping');
-  s.el.style.transition = 'transform 0.2s';
-  s.el.style.transform = '';
-  s.el.style.setProperty('--cc-swipe', 0);
-  s.el.classList.remove('swipe-ready');
-  if (s.active && s.dx >= 38) startCallReply(s.el._reply);
-}
-window.addEventListener('pointerup', endCallChatSwipe);
-window.addEventListener('pointercancel', endCallChatSwipe);
-
 function sendCallChatMessage() {
   const text = callChatInput.value.trim();
   if (!text) return;
   sendOrQueue(callIsSecret, callIsSecret ? 'secret-message' : 'chat-message', {
     message: text,
-    replyTo: callReplyingTo
+    replyTo: null
   });
   callChatInput.value = '';
-  cancelCallReply();
 }
 
 callChatInput.addEventListener('keypress', (e) => {
@@ -3545,12 +3426,6 @@ function setVideoBox(el, on, big) {
 }
 
 function layoutVideos() {
-  if (callChatOpen) {
-    setVideoBox(remoteVideo, remoteVideoOn, true);
-    setVideoBox(localVideoEl, false, false);
-    document.getElementById('call-avatar').style.display = remoteVideoOn ? 'none' : 'flex';
-    return;
-  }
   const both = localVideoOn && remoteVideoOn;
   const bigIsLocal = both ? swapped : localVideoOn;
   setVideoBox(remoteVideo, remoteVideoOn, !bigIsLocal);
@@ -3560,27 +3435,21 @@ function layoutVideos() {
 
 [remoteVideo, localVideoEl].forEach((el) => {
   el.addEventListener('click', () => {
-    if (!callChatOpen && localVideoOn && remoteVideoOn && el.classList.contains('cv-small')) {
+    if (localVideoOn && remoteVideoOn && el.classList.contains('cv-small')) {
       swapped = !swapped;
       layoutVideos();
     }
   });
 });
 
-function applyBeautyCss() {
-  localVideoEl.style.filter = beautyOn ? 'brightness(1.08) contrast(0.95) saturate(1.12)' : 'none';
-  localVideoEl.classList.toggle('mirrored', camFacing === 'user');
-}
-
 function updateCallUI() {
   layoutVideos();
-  applyBeautyCss();
   setIcon('mute-btn', micOn ? 'i-mic' : 'i-mic-off');
   document.getElementById('mute-btn').classList.toggle('active', !micOn);
   setIcon('speaker-btn', 'i-speaker');
   document.getElementById('speaker-btn').classList.toggle('active', speakerOn);
   document.getElementById('video-btn').classList.toggle('active', localVideoOn);
-  document.getElementById('call-tools').classList.toggle('show', localVideoOn && !callChatOpen);
+  document.getElementById('call-tools').classList.toggle('show', localVideoOn);
   document.getElementById('flash-ring').classList.toggle('on', flashOn && localVideoOn);
   document.getElementById('beauty-btn').classList.toggle('active', beautyOn);
   document.getElementById('flash-btn').classList.toggle('active', flashOn);
@@ -3891,38 +3760,171 @@ async function toggleVideo() {
   }, 20000);
 }
 
+/* ---------- Camera, Front Mirror Share, Beauty Filter, Flash, Camera Flip ---------- */
+
 async function openCamera(facing) {
   const s = await navigator.mediaDevices.getUserMedia({
     video: {
       facingMode: { ideal: facing },
-      width: { ideal: 1280, min: 640 },
-      height: { ideal: 720, min: 480 },
-      frameRate: { ideal: 30, min: 24 }
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30 }
     }
   });
   const t = s.getVideoTracks()[0];
-  try { t.contentHint = 'motion'; } catch (e) {}
+  try { t.contentHint = 'detail'; } catch (e) {}
   return t;
+}
+
+function stopVideoPipeline() {
+  if (procTimer) { clearInterval(procTimer); procTimer = null; }
+  if (procTrack) { try { procTrack.stop(); } catch (e) {} procTrack = null; }
+  if (procVideo) {
+    try { procVideo.pause(); } catch (e) {}
+    procVideo.srcObject = null;
+    if (procVideo.parentNode) procVideo.parentNode.removeChild(procVideo);
+    procVideo = null;
+  }
+  procCanvas = null;
+  procCtx = null;
+  procSmall = null;
+  procSmallCtx = null;
+}
+
+/* Front camera ke liye video ko pehle hi mirror (horizontal flip) karta hai aur beauty filter
+   lagata hai, taaki aapko aur saamne wale dono ko bilkul phone ke front camera jaisa mirror video dikhe */
+async function startVideoPipeline({ mirror, beauty }) {
+  if (!rawVideoTrack) return null;
+  stopVideoPipeline();
+  try {
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+    document.body.appendChild(v);
+    v.srcObject = new MediaStream([rawVideoTrack]);
+    try { await v.play(); } catch (e) {}
+
+    let tries = 0;
+    while ((!v.videoWidth || !v.videoHeight) && tries < 40) {
+      await new Promise((r) => setTimeout(r, 50));
+      tries++;
+    }
+    if (!v.videoWidth || !v.videoHeight || typeof HTMLCanvasElement.prototype.captureStream !== 'function') {
+      v.srcObject = null;
+      if (v.parentNode) v.parentNode.removeChild(v);
+      return null;
+    }
+
+    const w = v.videoWidth;
+    const h = v.videoHeight;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    const sc = document.createElement('canvas');
+    sc.width = Math.max(2, Math.round(w / 5));
+    sc.height = Math.max(2, Math.round(h / 5));
+    const sctx = sc.getContext('2d');
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+
+    const draw = () => {
+      if (v.readyState < 2) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      if (mirror) {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(v, 0, 0, w, h);
+
+      if (beauty) {
+        sctx.drawImage(v, 0, 0, sc.width, sc.height);
+        ctx.globalAlpha = 0.45;          // halka smooth
+        ctx.drawImage(sc, 0, 0, w, h);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = 'rgb(20,16,14)'; // thoda fair
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    };
+    draw();
+
+    procVideo = v;
+    procCanvas = c;
+    procCtx = ctx;
+    procSmall = sc;
+    procSmallCtx = sctx;
+    procTimer = setInterval(draw, 33);
+
+    const out = c.captureStream(30);
+    procTrack = out.getVideoTracks()[0];
+    try { procTrack.contentHint = 'detail'; } catch (e) {}
+    return procTrack;
+  } catch (err) {
+    console.warn('Video pipeline start failed:', err);
+    stopVideoPipeline();
+    return null;
+  }
+}
+
+async function rebuildLocalTrack() {
+  if (!rawVideoTrack) return;
+  const shouldMirror = camFacing === 'user';
+  let t = rawVideoTrack;
+  let mirroredInStream = false;
+
+  if (shouldMirror || beautyOn) {
+    const processed = await startVideoPipeline({ mirror: shouldMirror, beauty: beautyOn });
+    if (processed) {
+      t = processed;
+      mirroredInStream = shouldMirror;
+    } else {
+      stopVideoPipeline();
+      if (beautyOn) {
+        beautyOn = false;
+        toast('Beauty filter is phone mein nahi chal paya');
+      }
+    }
+  } else {
+    stopVideoPipeline();
+  }
+
+  localVideoTrack = t;
+  localVideoEl.srcObject = new MediaStream([t]);
+  // Agar stream canvas se pehle hi mirror ho chuki hai to CSS flip nahi lagana, warna fallback mirror lagao
+  localVideoEl.style.transform = (shouldMirror && !mirroredInStream) ? 'scaleX(-1)' : 'none';
+  localVideoEl.play().catch(() => {});
+
+  if (videoSending && videoSender) {
+    try { await videoSender.replaceTrack(t); } catch (e) { console.error(e); }
+    tuneVideo();
+  }
+  updateCallUI();
 }
 
 async function startCamera() {
   try {
-    localVideoTrack = await openCamera(camFacing);
-    localVideoEl.srcObject = new MediaStream([localVideoTrack]);
+    rawVideoTrack = await openCamera(camFacing);
     localVideoOn = true;
+    await rebuildLocalTrack();
     updateCallUI();
     return true;
   } catch (err) {
-    localVideoTrack = null;
+    rawVideoTrack = null;
     localVideoOn = false;
     toast('Camera nahi chal paya, permission check karo');
     return false;
   }
 }
 
-function toggleBeauty() {
+async function toggleBeauty() {
   if (!localVideoOn) return toast('Pehle video chalu karo');
   beautyOn = !beautyOn;
+  await rebuildLocalTrack();
   updateCallUI();
 }
 
@@ -3933,32 +3935,27 @@ function toggleFlash() {
 }
 
 async function switchCamera() {
-  if (!localVideoOn || !localVideoTrack) return toast('Pehle video chalu karo');
+  if (!localVideoOn || !rawVideoTrack) return toast('Pehle video chalu karo');
   const prev = camFacing;
   const next = prev === 'user' ? 'environment' : 'user';
-  const old = localVideoTrack;
+  const old = rawVideoTrack;
   old.stop();
   try {
-    localVideoTrack = await openCamera(next);
+    rawVideoTrack = await openCamera(next);
     camFacing = next;
   } catch (err) {
     try {
-      localVideoTrack = await openCamera(prev);
+      rawVideoTrack = await openCamera(prev);
       camFacing = prev;
       toast('Dusra camera nahi chal paya');
     } catch (e2) {
-      localVideoTrack = null;
+      rawVideoTrack = null;
       await stopCamera();
       toast('Camera nahi chal paya, dobara video chalu karo');
       return;
     }
   }
-  localVideoEl.srcObject = new MediaStream([localVideoTrack]);
-  if (videoSending && videoSender) {
-    try { await videoSender.replaceTrack(localVideoTrack); } catch (e) { console.error(e); }
-    tuneVideo();
-  }
-  updateCallUI();
+  await rebuildLocalTrack();
 }
 
 async function sendCamera() {
@@ -3979,10 +3976,11 @@ async function stopCamera() {
   videoRequestPending = false;
   clearTimeout(videoRequestTimer);
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
-  if (localVideoTrack) localVideoTrack.stop();
+  if (rawVideoTrack) rawVideoTrack.stop();
+  rawVideoTrack = null;
+  stopVideoPipeline();
   localVideoTrack = null;
   localVideoEl.srcObject = null;
-  localVideoEl.style.filter = 'none';
   localVideoOn = false;
   videoSending = false;
   flashOn = false;
@@ -4004,8 +4002,8 @@ async function tuneVideo() {
     });
     const p = videoSender.getParameters();
     if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-    p.encodings[0].maxBitrate = 4500000;
-    p.encodings[0].scaleResolutionDownBy = (bw && bw < 700000) ? 1.25 : 1;
+    p.encodings[0].maxBitrate = 2500000;
+    p.encodings[0].scaleResolutionDownBy = (bw && bw < 900000) ? 1.5 : 1;
     await videoSender.setParameters(p);
   } catch (e) {}
 }
@@ -4025,9 +4023,11 @@ function cleanupCall(msg) {
   if (qualityTimer) { clearInterval(qualityTimer); qualityTimer = null; }
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   if (localStream) localStream.getTracks().forEach((t) => t.stop());
-  if (localVideoTrack) localVideoTrack.stop();
+  if (rawVideoTrack) rawVideoTrack.stop();
+  stopVideoPipeline();
   localStream = null;
   localVideoTrack = null;
+  rawVideoTrack = null;
   videoSender = null;
   localVideoOn = false;
   videoSending = false;
@@ -4039,7 +4039,7 @@ function cleanupCall(msg) {
   beautyOn = false;
   flashOn = false;
   camFacing = 'user';
-  localVideoEl.style.filter = 'none';
+  localVideoEl.style.transform = '';
   pendingCandidates = [];
   incomingCall = null;
   callPeerId = null;
@@ -4077,6 +4077,7 @@ function linkify(text) {
   });
 }
 
+// Shuru mein: box khaali hai to mic dikhao, send chhupao
 refreshBtns();
 </script>
 </body>
