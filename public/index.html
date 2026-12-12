@@ -1070,11 +1070,14 @@ body.swiping { user-select: none; -webkit-user-select: none; }
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
- <script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.js"></script>
+  <script type="module">
+  import * as vision from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+  window.tasksVision = vision;
+</script>
+
 <script>
 const socket = io();
-  import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs').then((m) => { window.tasksVision = m; }).catch((e) => console.warn('MediaPipe load failed', e));
-
+  
 const messagesBox = document.getElementById('messages');
 const historyList = document.getElementById('history-list');
 const historyPanel = document.getElementById('history-panel');
